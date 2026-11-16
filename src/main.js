@@ -1,0 +1,146 @@
+import { app, BaseWindow, WebContentsView, screen, ipcMain } from 'electron'
+
+import path from 'node:path'
+import crypto from 'node:crypto'
+
+var tabManager = null;
+
+app.whenReady().then(() => {
+	const win = new BaseWindow({ frame: false });
+
+	const tabs = new WebContentsView({ 
+		webPreferences: { 
+			preload: path.join(import.meta.dirname, './tabs-preload.js')
+		}
+	});
+
+	tabs.webContents.loadFile("./tabs/index.html")
+	tabs.setBounds(screen.getPrimaryDisplay().bounds)
+	win.contentView.addChildView(tabs)
+
+	tabManager = new TabManager(win, tabs, "http://localhost:8888/web/viewer.html")
+})
+.catch(console.log)
+
+app.on('window-all-close', () => {
+	app.quit()
+})
+
+ipcMain.on('tabview-height', (event, height) => {
+	if (tabManager !== null) {
+		tabManager.height = height;
+	}
+})
+
+
+ipcMain.on('home-create-tab', (event, metadata) => {
+	const key = tabManager.createTab(metadata, true)
+	tabManager.selectTab(key)
+})
+
+ipcMain.on('tabs-focus-tab', (event, key) => {
+	tabManager.focusTab(key)
+})
+
+ipcMain.on('tabs-remove-tab', (event, key) => {
+	tabManager.removeTab(key)
+})
+
+class TabManager {
+	constructor(window, tabView, file) {
+		this._height = 0;
+		this._file = file;
+		this._window = window;
+		this._tabView = tabView;
+		this._screenBounds = screen.getPrimaryDisplay().bounds;
+
+		this.tabs = new Map();
+
+		const home = new WebContentsView({
+			webPreferences: {
+				preload: path.join(import.meta.dirname, './home-preload.js')
+			}
+		});
+		home.webContents.loadFile("./home/index.html")
+		window.contentView.addChildView(home)
+		this.tabs.set("home", home)
+		
+		this._currentTab = home
+	}
+
+	set height(value) {
+		if (this._height != value) {
+			this._height = value;
+			this._currentTab.setBounds({ ...this._screenBounds, y: value })
+		}
+	}
+	
+	selectTab(key) {
+		if (this.#setTab(key)) 
+			this._tabView.webContents.send("main-select-tab", key);
+	}
+
+	focusTab(key) {
+		this.#setTab(key)
+	}
+
+	#setTab(key)  {
+		if (this.tabs.has(key)) {
+			this._currentTab.setVisible(false);
+
+			const tab = this.tabs.get(key)
+			tab.setBounds({ ...this._screenBounds, y: this._height })
+			tab.setVisible(true);
+
+			this._currentTab = tab;
+			return true;
+		}
+		return false;
+	}
+
+	createTab(metadata, isURL) {
+		const view = new WebContentsView();
+
+		const key = crypto.randomUUID()
+
+		if (isURL) {
+			view.webContents.loadURL(this._file)
+		} else {
+			view.webContents.loadFile(this._file)
+		}
+
+		this._window.contentView.addChildView(view)
+		this.tabs.set(key, view)
+
+		this._tabView.webContents.send("main-create-tab", { ...metadata, key })
+
+		return key
+	}
+
+	removeTab(key) {
+		
+		// keep home and at least one tab open
+		if (this.tabs.size === 1 || key === "home") return;
+
+		if (this.tabs.has(key)) {
+
+			const tab = this.tabs.get(key)
+
+			if (tab !== this._currentTab) {
+				this._window.contentView.removeChildView(tab);
+				tab.webContents.close();
+				this.tabs.delete(key)
+				return;
+			}
+
+			const tabs = this.tabs.keys().toArray();
+			const index = tabs.indexOf(key)
+
+			this.selectTab(tabs[index-1])
+
+			this._window.contentView.removeChildView(tab);
+			tab.webContents.close();
+			this.tabs.delete(key)
+		}
+	}
+}

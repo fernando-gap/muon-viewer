@@ -1,0 +1,56 @@
+html, body {
+	padding: 0;
+	margin: 0;
+	color: white;
+	font-family: sans-serif;
+}
+
+svg {
+	stroke: #f2f2f2;
+}
+
+.home {
+	max-width: 220px;
+	background-color: #4A4A4F;
+	flex-grow: 1;
+}
+
+.tab-header {
+	background-color: #38383D;
+	display: flex;
+}
+
+.tab-inner {
+	display: flex;
+	padding: 5px 0 5px 0;
+}
+
+.tab-child {
+	background-color: #4A4A4F;
+	max-width: 220px;
+	flex-grow: 1;
+	margin-left: 1px;
+}
+
+.tab-title {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	flex-grow: 1;
+	margin-left: 7px;
+	align-items: center;
+}
+
+.tab-close {
+	margin-right: 5px;
+	margin-left: 5px;
+}
+
+svg:hover {
+	background-color: #E81123;
+	border-radius: 2px;
+}
+
+.tab-selected {
+	background-color: #38383D;
+}

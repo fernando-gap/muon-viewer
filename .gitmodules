@@ -1,0 +1,3 @@
+[submodule "src/pdfjs"]
+	path = src/pdfjs
+	url = git@github.com:fernando-gap/pdf.js.git

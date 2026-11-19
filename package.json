@@ -20,6 +20,7 @@
     "live-server": "^1.2.2"
   },
   "dependencies": {
-    "electron": "^45.3.2"
+    "electron": "^45.3.2",
+    "express": "^5.3.0"
   }
 }

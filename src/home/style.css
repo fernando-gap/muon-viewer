@@ -1,3 +1,127 @@
+:root {
+	--bg-color: #2A2A2E;
+	--fg-color: #4A4A4F;
+	--txt-color: #E4E4E7;
+}
+
 html, body {
-	background-color: #2a2a2e;
+	background-color: var(--bg-color);
+	font-family: sans-serif;
+	color: var(--txt-color);
+}
+
+#button-preferences {
+	position: fixed;
+	height: 30px;
+	width: 30px;
+	border-radius: 5px;
+	border: none;
+	background-color: var(--fg-color);
+	bottom: 16px;
+	right: 16px;
+}
+
+#dialog-preferences {
+	border: none;
+	background-color: var(--fg-color);
+	padding: 0;
+	color: var(--txt-color);
+	width: min(900px, 90vw);
+	height: min(600px, 85vh);
+	max-width: none;
+	max-height: none;
+	box-sizing: border-box;
+	border: 1px var(--fg-color) solid;
+	border-radius: 6px;
+	outline: none
+}
+
+#container-preferences {
+	display: flex;
+	height: 100%;
+}
+
+.content-preferences {
+	flex-grow: 1;
+}
+
+#sidebar-preferences {
+	background-color: var(--bg-color);
+	height: 100%;
+	padding: 10px;
+	box-sizing: border-box;
+}
+
+.sidebar-preferences-item {
+	padding: 10px;
+	cursor: pointer;
+}
+
+.sidebar-preferences-selected {
+	border-radius: 7px;
+	background-color: var(--fg-color);
+}
+
+.box-shown {
+	display: block;
+}
+
+.box-hidden {
+	display: none;
+}
+
+.content-preferences {
+	padding: 24px;
+}
+
+
+.providers-label {
+	display: block;
+	font-size: 0.9em;
+	margin-bottom: 5px;
+	margin-left: 2px;
+}
+
+#providers-select {
+	min-width: 35%;
+	padding: 5px;
+	border-radius: 6px;
+	background: var(--bg-color);
+	color: var(--txt-color);
+	font-size: 1em;
+	outline: none;
+}
+
+#providers-local-input-path {
+	width: 100%;
+	padding: 5px;
+	border-radius: 6px;
+	background: var(--bg-color);
+	color: var(--txt-color);
+	font-size: 1em;
+	border: 1px solid #909095;
+	caret-color: transparent;
+	outline: none;
+	cursor: default;
+}
+
+#providers-local-button {
+	padding: 5px 15px 5px 15px;
+	border-radius: 6px;
+	background: var(--bg-color);
+	color: var(--txt-color);
+	font-size: 0.8em;
+	border: 1px solid #909095;
+	cursor: pointer;
+	margin-left: 5px;
+}
+
+#providers-local-checkbox {
+	width: 16px;
+	height: 16px;
+	accent-color: var(--txt-color);
+	color-scheme: dark;
+	background: var(--bg-color);
+	color: var(--txt-color)
+	cursor: pointer;
 }

@@ -1,7 +1,10 @@
-import { app, BaseWindow, WebContentsView, screen, ipcMain } from 'electron'
+import { app, BaseWindow, WebContentsView, screen, ipcMain, dialog } from 'electron'
 
 import path from 'node:path'
+import fs from 'node:fs/promises'
 import crypto from 'node:crypto'
+
+app.setName("Muon")
 
 var tabManager = null;
 
@@ -39,6 +42,37 @@ ipcMain.on('home-create-tab', (event, metadata) => {
 	tabManager.selectTab(key)
 })
 
+
+ipcMain.on('home-save-settings', async (event, key, settings) => {
+	const settingsDir = path.join(app.getPath('userData'), 'muon')
+	const settingsPath = path.join(settingsDir, 'settings.json')
+
+	await fs.mkdir(settingsDir, { recursive: true })
+
+	let currentSettings = defaultSettings()
+
+	try {
+		currentSettings = JSON.parse(await fs.readFile(settingsPath, { encoding: 'utf-8' }))
+	} catch(err) {
+		console.warn("settings.json is missing.")
+	}
+
+	currentSettings[key] = settings
+	await fs.writeFile(settingsPath, JSON.stringify(currentSettings))
+})
+
+ipcMain.handle('home-get-settings', async () => {
+	const settingsDir = path.join(app.getPath('userData'), 'muon')
+	const settingsPath = path.join(settingsDir, 'settings.json')
+
+	try {
+		return JSON.parse(await fs.readFile(settingsPath, { encoding: 'utf-8' }))
+	} catch(err) {
+		return defaultSettings()
+	}
+})
+
+
 ipcMain.handle('home-get-directory', async () => {
 	return dialog.showOpenDialog({ properties: ['openDirectory'] })
 })
@@ -50,6 +84,14 @@ ipcMain.on('tabs-focus-tab', (event, key) => {
 ipcMain.on('tabs-remove-tab', (event, key) => {
 	tabManager.removeTab(key)
 })
+
+function defaultSettings() {
+	return {
+		providers: {
+			name: "local"
+		}
+	}
+}
 
 class TabManager {
 	constructor(window, tabView, file) {

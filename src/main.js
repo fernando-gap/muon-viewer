@@ -15,6 +15,7 @@ app.whenReady().then(() => {
 	});
 
 	tabs.webContents.loadFile("./tabs/index.html")
+	console.log(win.getContentSize())
 	tabs.setBounds(screen.getPrimaryDisplay().bounds)
 	win.contentView.addChildView(tabs)
 
@@ -36,6 +37,10 @@ ipcMain.on('tabview-height', (event, height) => {
 ipcMain.on('home-create-tab', (event, metadata) => {
 	const key = tabManager.createTab(metadata, true)
 	tabManager.selectTab(key)
+})
+
+ipcMain.handle('home-get-directory', async () => {
+	return dialog.showOpenDialog({ properties: ['openDirectory'] })
 })
 
 ipcMain.on('tabs-focus-tab', (event, key) => {
@@ -61,17 +66,19 @@ class TabManager {
 				preload: path.join(import.meta.dirname, './home-preload.js')
 			}
 		});
+
 		home.webContents.loadFile("./home/index.html")
 		window.contentView.addChildView(home)
 		this.tabs.set("home", home)
 		
 		this._currentTab = home
+
+		this._window.on("resize", () => this._forceResize())
 	}
 
 	set height(value) {
 		if (this._height != value) {
 			this._height = value;
-			this._currentTab.setBounds({ ...this._screenBounds, y: value })
 		}
 	}
 	
@@ -84,12 +91,20 @@ class TabManager {
 		this.#setTab(key)
 	}
 
+	_forceResize() {
+		const [width, height] = this._window.getContentSize();
+		this._currentTab.setBounds({
+			width, x: 0,
+			height: Math.max(0, height - this._height),
+			y: this._height
+		})
+	}
+
 	#setTab(key)  {
 		if (this.tabs.has(key)) {
 			this._currentTab.setVisible(false);
 
 			const tab = this.tabs.get(key)
-			tab.setBounds({ ...this._screenBounds, y: this._height })
 			tab.setVisible(true);
 
 			this._currentTab = tab;

@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<link rel="stylesheet" href="style.css">
+		<script src="script.js" type="module"></script>
+	</head>
+	<body>
+		<div class="tab-header">
+			<div class="home">
+				<div class="tab-inner">
+					<div class="tab-title">Home</div>
+				</div>
+			</div>
+			<div class="tab-child tab-selected">
+				<div class="tab-inner">
+					<div class="tab-title">A  very long title that this has happened.</div>
+					<div class="tab-close">
+						<svg width="12" height="12" viewBox="0 0 16 16">
+						  <path
+							d="M3 3L13 13M13 3L3 13"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
+						  />
+						</svg>
+					</div>
+				</div>
+			</div>
+			<div class="tab-child">
+				<div class="tab-inner">
+					<div class="tab-title">A  very long title that this has happened.</div>
+					<div class="tab-close">
+						<svg width="12" height="12" viewBox="0 0 16 16">
+						  <path
+							d="M3 3L13 13M13 3L3 13"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"
+						  />
+						</svg>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+</html>

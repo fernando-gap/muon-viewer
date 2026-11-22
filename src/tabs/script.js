@@ -65,7 +65,7 @@ window.addEventListener("DOMContentLoaded", () => {
 	selectTab("home")
 
 	window.electron.onCreateTab((metadata) => {
-		createTab(metadata.key, metadata.title)
+		createTab(metadata.tabKey, metadata.title)
 	})
 
 	window.electron.onSelectTab((key) => {

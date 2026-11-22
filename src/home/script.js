@@ -17,6 +17,7 @@ function addMenu(options, addContentCallback) {
 	const contentEl = document.createElement(contentTag)
 
 	sidebarEl.textContent = options.name;
+	if (options.sidebarId) sidebarEl.id = options.sidebarId
 
 	sidebarEl.classList.add(options.sidebarClass)
 	if (options.show) sidebarEl.classList.add(options.sidebarSelectedClass)
@@ -28,12 +29,20 @@ function addMenu(options, addContentCallback) {
 
 	options = { contentEl, sidebarEl, ...options}
 
+
+	sidebarEl.addEventListener("click", (event) => {
+
+		options.prevSidebar = selectSidebar(options);
+
+		if (options.listener !== undefined) {
+			options.listener(event, options)
+		} else {
+			selectSidebarContent(options)
+		}
+	})
+
 	if (addContentCallback !== undefined)
 		addContentCallback(options)
-	
-	sidebarEl.addEventListener("click", () => {
-		selectSidebar(options)
-	})
 }
 
 function addDropdown(options, addContentCallback) {
@@ -84,44 +93,57 @@ function selectDropdown(options) {
 	contentToBeShown.classList.add("box-shown")
 }
 
+function selectSidebarContent(options) {
+	const contentEls = document.querySelectorAll("." + options.contentClass);
+	const previousContentEl = document.querySelector(`.${options.contentClass}.box-shown`)
+
+	for (const el of contentEls) {
+		el.classList.remove("box-shown")
+		el.classList.add("box-hidden")
+	}
+
+	options.contentEl.classList.remove("box-hidden")
+	options.contentEl.classList.add("box-shown")
+
+	return previousContentEl;
+}
 
 function selectSidebar(options) {
-		const contentEls = document.querySelectorAll("." + options.contentClass);
-		const sidebarEls = document.querySelectorAll("." + options.sidebarClass);
+	const sidebarEls = document.querySelectorAll("." + options.sidebarClass);
+	const previousSidebarEl = document.querySelector("." + options.sidebarSelectedClass)
 
-		for (const el of contentEls) {
-			el.classList.remove("box-shown")
-			el.classList.add("box-hidden")
-		}
+	for (const el of sidebarEls) {
+		el.classList.remove(options.sidebarSelectedClass)
+	}
 
-		for (const el of sidebarEls) {
-			el.classList.remove(options.sidebarSelectedClass)
-		}
+	options.sidebarEl.classList.add(options.sidebarSelectedClass)
 
-		options.contentEl.classList.remove("box-hidden")
-		options.contentEl.classList.add("box-shown")
-		options.sidebarEl.classList.add(options.sidebarSelectedClass)
+	return previousSidebarEl;
 }
 
 
 window.addEventListener("DOMContentLoaded", () => {
-	document.getElementById("test").addEventListener("click", () => {
-		const metadata = {
-			title: "hello world this is crazy",
-			url: "somewhere.pdf"
-		}
-		window.electron.createAndSelectTab(metadata)
-	})
+//	document.getElementById("test").addEventListener("click", () => {
+//		const metadata = {
+//			title: "hello world this is crazy",
+//			url: "somewhere.pdf"
+//		}
+//		window.electron.createAndSelectTab(metadata)
+//	})
+	//
 
-	const preferencesButton = document.getElementById("button-preferences");
-	preferencesButton.addEventListener("click", () => {
-		const preferencesDialog = document.getElementById("dialog-preferences")
-
-		preferencesDialog.show();
-	})
-
+//	window.electron = {
+//		getSettings: (callback) => {
+//			callback({
+//				providers: {
+//
+//				}
+//			})
+//		}
+//	}
 
 	window.electron.getSettings((settings) => {
+
 		const preferencesMenu = {
 			parentSidebarId: "sidebar-preferences", 
 			parentContentId: "container-preferences", 
@@ -130,6 +152,262 @@ window.addEventListener("DOMContentLoaded", () => {
 			sidebarSelectedClass: "sidebar-preferences-selected",
 			settings: settings
 		}
+
+		const sidebarIcon = {
+			parentSidebarId: "sidebar-icon-parent", 
+			parentContentId: "sidebar-icon-container", 
+			sidebarClass: "sidebar-icon", 
+			contentClass: "sidebar-icon-content",
+			sidebarSelectedClass: "sidebar-icon-selected",
+			settings: settings
+		}
+
+		createRecentlyOpen(sidebarIcon)
+
+		addMenu({ 
+			name: "🔎",
+			...sidebarIcon
+		}, (options) => {
+
+			const t = createTemplate(`
+				<div id="content-search-container">
+					<div class="content-search-header">
+						<h2>PDF search</h2>
+						<input 
+							type="input" 
+							id="content-search-input" 
+							class="content-search-input"
+							placeholder="🔍 Search PDFs..."
+						/>
+						</div>
+					</div>
+					<div class="total-documents">
+						<span id="total-documents" >0</span> 
+						documents
+					</div>
+
+					<div class="content-table-scroll">
+						<table class="content-table">
+							<colgroup>
+								<col style="width: 65%">
+								<col style="width: 20%">
+								<col style="width: 15%">
+							</colgroup>
+
+							<thead>
+								<tr>
+									<th scope="col">Document</th>
+									<th scope="col">Pages</th>
+									<th scope="col">Last opened</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td class="content-search-td">
+										<span class="content-search-icon">📄</span>
+										<span class="content-search-title">A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste</span>
+									</td>
+									<td>test</td>
+									<td>test</td>
+								</tr>
+								<tr>
+									<td class="content-search-td">
+										<span class="content-search-icon">📄</span>
+										<span>A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste</span>
+									</td>
+									<td>test</td>
+									<td>test</td>
+								</tr>
+								<tr>
+									<td class="content-search-td">
+										<span class="content-search-icon">📄</span>
+										<span>A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste</span>
+									</td>
+									<td>test</td>
+									<td>test</td>
+								</tr>
+							</div>
+						</tbody>
+					</table>
+				</div>
+			`)
+
+			options.contentEl.append(t)
+		})
+
+		addMenu({ 
+			name: "🖍️",
+			...sidebarIcon
+		}, (options) => {
+			const t = createTemplate(`
+				<div id="content-search-container">
+					<div class="content-search-header">
+						<h2>Highlights</h2>
+						<input 
+							type="input" 
+							id="content-highlight-input"
+							class="content-search-input" 
+							placeholder="🔍 Search highlights..."
+						/>
+						
+						<div style="flex-grow: 1">
+							<div style="display: flex;">
+								<button popovertarget="highlight-search-dropdown" class="highlight-button-dropdown">
+									<span>All Documents</span>
+									<span class="chevron">⌄</span>
+								</button>
+								<div id="highlight-search-dropdown" popover="auto">
+									<div class="dropdown-content dropdown-scroll">
+										<input type="search" placeholder="Find document..." id="find-document">
+										<button data-document-id="" id="all-documents">
+											<span>✔️</span>
+											<span>All documents</span>
+										</button>
+										<div class="dropdown-scroll">
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+											<button class="dropdown-list">
+												<span class="visibility-hidden">✔️</span>
+												<span>The linux programming interface 2nd</span>
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<select class="content-highlight-filter-date">
+							<option>Newest first</option>
+						</select>
+					</div>
+					</div>
+					<div class="content-table-scroll">
+						<table class="content-table">
+							<colgroup>
+								<col style="width: 40%">
+								<col style="width: 40%">
+								<col style="width: 20%">
+							</colgroup>
+
+							<thead>
+								<tr>
+									<th scope="col">Highlight</th>
+									<th scope="col">Comment</th>
+									<th scope="col">Source</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td>
+										<p class="content-highlight-column">
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+										</p>
+										<button class="showmoreless">Show more</button>
+									</td>
+									<td>
+										<p class="content-highlight-column">
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
+										</p>
+										<button class="showmoreless">Show more</button>
+									</td>
+									<td>
+										<p class="content-highlight-column">The linux programming interface</p>
+										<div class="content-highlight-date">Page 84 · 19 Nov 2026</div>
+											
+									</td>
+								</tr>
+								<tr>
+									<td>
+										<p>A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste</p>
+									</td>
+									<td>test</td>
+									<td>test</td>
+								</tr>
+								<tr>
+									<td>
+										<span>A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste</span>
+									</td>
+									<td>test</td>
+									<td>test</td>
+								</tr>
+							</div>
+						</tbody>
+					</table>
+				</div>
+			`)
+
+			options.contentEl.append(t)
+
+		})
+
+		addMenu({
+			name: "⚙️",
+			sidebarId: "sidebar-icon-configuration",
+			listener: (event, options) => {
+				const preferencesDialog = document.getElementById("dialog-preferences")
+				preferencesDialog.showModal();
+			},
+			...sidebarIcon
+		}, (options) => {
+			const preferencesDialog = document.getElementById("dialog-preferences")
+			preferencesDialog.addEventListener("close", () => {
+				selectSidebar({ ...options, sidebarEl: options.prevSidebar })
+			})
+		})
 
 		createProviders(preferencesMenu)
 	  
@@ -142,6 +420,10 @@ window.addEventListener("DOMContentLoaded", () => {
 			name: "🎨 Theme",
 			...preferencesMenu
 		})
+
+		
+		// query documents
+
 	})
 }) 
 
@@ -249,3 +531,49 @@ function createDriveProvider(options) {
 		...options
 	}, createContent)
 } 
+
+
+function createRecentlyOpen(options) {
+	
+	const createContent = (options) => {
+		const t = createTemplate(`
+			<div style="display: flex; align-items: flex-end; gap: 12px">
+				<h2 style="margin: 0; padding: 0; font-weight: normal;">Recently Opened</h2>
+				<button id="open-document">
+					<span>📁</span>
+					<span class="open-document">Open a document ...</span>
+				</button>
+			</div>
+
+			<div class="content-recent-opened">
+				<div class="content-recent-size">
+					<img class="content-recent-preview" src="">
+					<div style="display: flex; align-items: center; justify-content: center;">
+						<div class="content-recent-icon">📄</div>
+						<div class="content-recent-title">Leslie lamport the concurrency of your life</div>
+					</div>
+				</div>
+			</div>
+		`)
+
+		t.getElementById("open-document").addEventListener("click", () => {
+			window.electron.getDocument((filepath) => {
+				if (filepath === null) return;
+
+				window.electron.saveDocument(filepath, (metadata) => {
+					if (metadata === null) {
+						console.err(`file ${file} could not be saved`);
+						return;
+					}
+
+					window.electron.createAndSelectTab(metadata)
+				})
+			})
+		})
+
+		options.contentEl.append(t)
+
+	}
+
+	addMenu({ name: "🕘", show: true, ...options }, createContent)
+}

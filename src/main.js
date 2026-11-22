@@ -1,30 +1,72 @@
-import { app, BaseWindow, WebContentsView, screen, ipcMain, dialog } from 'electron'
+import { app, BaseWindow, WebContentsView, screen, ipcMain, dialog, utilityProcess } from 'electron'
 
 import path from 'node:path'
 import fs from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
 import crypto from 'node:crypto'
+import stream from 'node:stream/promises'
+import { DatabaseSync } from 'node:sqlite'
 
 app.setName("Muon")
 
 var tabManager = null;
+var settingsManager = null;
+var metadataManager = null;
+var providerManager = null;
 
-app.whenReady().then(() => {
-	const win = new BaseWindow({ frame: false });
+app.whenReady().then(async () => {
 
-	const tabs = new WebContentsView({ 
-		webPreferences: { 
-			preload: path.join(import.meta.dirname, './tabs-preload.js')
+	const settingsDir = path.join(app.getPath('userData'), 'muon')
+	const settingsPath = path.join(settingsDir, 'settings.json')
+	const databasePath = path.join(settingsDir, 'muon.db')
+
+	const viewerFile = path.join(import.meta.dirname, './pdfjs/web/viewer.html');
+	const viewerPreload = path.join(import.meta.dirname, './pdfjs-preload.js');
+
+	settingsManager = new SettingsManager(settingsPath, settingsDir);
+	await settingsManager.getSettings();
+
+	providerManager = new ProviderManager({
+		providerPath: path.join(import.meta.dirname, "providers", "entry.js"),
+		provider: settingsManager.settings.providers.name,
+		onPort: (url) => {
+			settingsManager.settings.providers.url = url;
+			console.log(url)
+		},
+		onReady: () => {
+
+			console.log("create window")
+
+			const win = new BaseWindow({ frame: false });
+
+			console.log("create tabs view")
+
+			const tabs = new WebContentsView({ 
+				webPreferences: { 
+					preload: path.join(import.meta.dirname, './tabs-preload.js')
+				}
+			});
+
+
+			tabs.webContents.loadFile("./tabs/index.html")
+			tabs.setBounds(screen.getPrimaryDisplay().bounds)
+			win.contentView.addChildView(tabs)
+
+			console.log("instantiate managers")
+
+			metadataManager = new MetadataManager(databasePath);
+			tabManager = new TabManager(win, tabs, viewerFile, viewerPreload)
+
+			console.log("change provider")
+
+			providerManager.changeProvider(settingsManager.settings.providers.name)
 		}
-	});
+	})
 
-	tabs.webContents.loadFile("./tabs/index.html")
-	console.log(win.getContentSize())
-	tabs.setBounds(screen.getPrimaryDisplay().bounds)
-	win.contentView.addChildView(tabs)
-
-	tabManager = new TabManager(win, tabs, "http://localhost:8888/web/viewer.html")
+	providerManager.createProvider();
 })
-.catch(console.log)
+.catch(console.err)
+
 
 app.on('window-all-close', () => {
 	app.quit()
@@ -37,44 +79,60 @@ ipcMain.on('tabview-height', (event, height) => {
 })
 
 
-ipcMain.on('home-create-tab', (event, metadata) => {
-	const key = tabManager.createTab(metadata, true)
+ipcMain.on('home-create-tab', async (event, metadata) => {
+	metadata = metadataManager.updateMetadata({
+		where: {
+			key: "hash",
+			value: metadata.hash,
+		},
+		values: {
+			opened_at: MetadataManager.getCurrentTimestamp()
+		}
+	})
+
+	const key = await tabManager.createTab(metadata)
 	tabManager.selectTab(key)
 })
 
 
 ipcMain.on('home-save-settings', async (event, key, settings) => {
-	const settingsDir = path.join(app.getPath('userData'), 'muon')
-	const settingsPath = path.join(settingsDir, 'settings.json')
-
-	await fs.mkdir(settingsDir, { recursive: true })
-
-	let currentSettings = defaultSettings()
-
-	try {
-		currentSettings = JSON.parse(await fs.readFile(settingsPath, { encoding: 'utf-8' }))
-	} catch(err) {
-		console.warn("settings.json is missing.")
-	}
-
-	currentSettings[key] = settings
-	await fs.writeFile(settingsPath, JSON.stringify(currentSettings))
+	settingsManager.settings[key] = settings
+	await settingsManager.saveSettings()
 })
 
-ipcMain.handle('home-get-settings', async () => {
-	const settingsDir = path.join(app.getPath('userData'), 'muon')
-	const settingsPath = path.join(settingsDir, 'settings.json')
 
-	try {
-		return JSON.parse(await fs.readFile(settingsPath, { encoding: 'utf-8' }))
-	} catch(err) {
-		return defaultSettings()
+ipcMain.handle('home-get-settings', async () => { 
+	return settingsManager.getSettings()
+})
+
+ipcMain.handle('home-save-document', async (event, filepath) => {
+	if (settingsManager.settings.providers.name === "local") {
+		return metadataManager.createMetadata({
+			hash: await MetadataManager.hashFile(filepath),
+			title: path.parse(filepath).name,
+			url: filepath,
+			provider: "local",
+		})
 	}
 })
 
+
+
+ipcMain.handle('home-get-document', async () => {
+	const files = await dialog.showOpenDialog({
+		properties: ['openFile'],
+		filters: [
+			{ name: 'All files', extensions: ['pdf'] }
+		]
+	})
+
+	return files.filePaths.length > 0 ? files.filePaths[0] : null;
+})
 
 ipcMain.handle('home-get-directory', async () => {
-	return dialog.showOpenDialog({ properties: ['openDirectory'] })
+	return dialog.showOpenDialog({ 
+		properties: ['openDirectory'], 
+	})
 })
 
 ipcMain.on('tabs-focus-tab', (event, key) => {
@@ -85,18 +143,11 @@ ipcMain.on('tabs-remove-tab', (event, key) => {
 	tabManager.removeTab(key)
 })
 
-function defaultSettings() {
-	return {
-		providers: {
-			name: "local"
-		}
-	}
-}
-
 class TabManager {
-	constructor(window, tabView, file) {
+	constructor(window, tabView, file, preload) {
 		this._height = 0;
 		this._file = file;
+		this._preload = preload;
 		this._window = window;
 		this._tabView = tabView;
 		this._screenBounds = screen.getPrimaryDisplay().bounds;
@@ -125,8 +176,9 @@ class TabManager {
 	}
 	
 	selectTab(key) {
-		if (this.#setTab(key)) 
+		if (this.#setTab(key))  {
 			this._tabView.webContents.send("main-select-tab", key);
+		}
 	}
 
 	focusTab(key) {
@@ -150,26 +202,31 @@ class TabManager {
 			tab.setVisible(true);
 
 			this._currentTab = tab;
+
+			this._forceResize();
+
 			return true;
 		}
 		return false;
 	}
 
-	createTab(metadata, isURL) {
-		const view = new WebContentsView();
+	async createTab(metadata) {
+		console.log(this._preload)
+		const view = new WebContentsView({
+			webPreferences: {
+				preload: this._preload
+			}
+		});
 
 		const key = crypto.randomUUID()
 
-		if (isURL) {
-			view.webContents.loadURL(this._file)
-		} else {
-			view.webContents.loadFile(this._file)
-		}
+		await view.webContents.loadFile(this._file)
 
 		this._window.contentView.addChildView(view)
 		this.tabs.set(key, view)
 
-		this._tabView.webContents.send("main-create-tab", { ...metadata, key })
+		view.webContents.send("pdfjs-metadata", { ...metadata })
+		this._tabView.webContents.send("main-create-tab", { ...metadata, tabKey: key })
 
 		return key
 	}
@@ -199,5 +256,154 @@ class TabManager {
 			tab.webContents.close();
 			this.tabs.delete(key)
 		}
+	}
+}
+
+
+class SettingsManager {
+
+	constructor(path, dir) {
+		this._path = path;
+		this._dir = dir
+		this.settings = null;
+	}
+
+	async getSettings() {
+		let settings = this.settings;
+
+		try {
+			settings = JSON.parse(await fs.readFile(this._path, { encoding: 'utf-8' }))
+		} catch(err) {
+			settings = this.defaultSettings();
+		}
+
+		this.settings = settings;
+
+		return settings
+	}
+
+	async saveSettings() {
+		await fs.mkdir(this._dir, { recursive: true })
+		await fs.writeFile(this._path, JSON.stringify(this.settings))
+	}
+
+	defaultSettings() {
+		return {
+			providers: {
+				name: "local"
+			}
+		}
+	}
+}
+
+class MetadataManager {
+	constructor(path) {
+		this._db = new DatabaseSync(path);
+
+		this._db.exec(`
+			CREATE TABLE IF NOT EXISTS metadata (
+				hash  PRIMARY KEY,
+				title TEXT NOT NULL,
+				url TEXT NOT NULL,
+				provider TEXT NOT NULL,
+
+				pages INTEGER DEFAULT NULL,
+				preview TEXT DEFAULT NULL,
+
+				opened_at TEXT NULL,
+				created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+			)
+		`)
+	}
+
+	createMetadata(options) {
+
+		const columns = []
+		const values = []
+
+		for (const key of Object.keys(options)) {
+			columns.push(key)
+			values.push(":" + key)
+		}
+
+		const insert = this._db.prepare(`
+			INSERT INTO metadata (${columns.join()})
+			VALUES (${values.join()})
+			RETURNING *
+		`)
+
+		return insert.get(options)
+	}
+
+	updateMetadata(options) {
+		
+		const setValues = []
+		const prepared = {}
+
+		for (const [key, value] of Object.entries(options.values)) {
+			setValues.push(`${key} = :${key}`)
+			prepared[key] = value;
+		}
+
+
+		const update = this._db.prepare(`
+			UPDATE metadata
+			SET ${setValues.join()}
+			WHERE ${options.where.key} = '${options.where.value.replaceAll("'", "''")}'
+			RETURNING *;
+		`)
+
+		return update.get(prepared)
+	}
+
+	static async hashFile(filePath) {
+	  const hash = crypto.createHash('sha256');
+	  await stream.pipeline(createReadStream(filePath), hash);
+	  return hash.digest('hex');
+	}
+
+	static getCurrentTimestamp() {
+		return new Date().toISOString().slice(0, 19).replace('T', ' ');
+	}
+}
+
+
+class ProviderManager {
+
+	constructor(options) {
+		this._host = "localhost"
+		this._port = null;
+
+
+		options.onReady ||= (() => {});
+		options.onPort ||= (() => {});
+
+		this.options = options
+	}
+
+	createProvider() {
+		this._provider = utilityProcess.fork(this.options.providerPath, [], { stdio: "pipe" });
+
+		this._provider.stdout.on("data", chunk => console.log("provider:", chunk.toString()));
+		this._provider.stderr.on("data", chunk => console.error("provider error:", chunk.toString()));
+		this._provider.on("exit", code => console.log("provider exit:", code));
+
+		this._provider.on("message", (message) => {
+			if (message.type === "port") {
+				this._port = message.port
+				this.options.onPort(this.url)
+			} else if (message.type === "ready") {
+				this.options.onReady();
+			}
+		})
+	}
+
+	changeProvider(provider) {
+		this._provider.postMessage({ type: "change", provider: provider })
+	}
+
+	get url () {
+		return `http://${this._host}:${this._port}`
 	}
 }

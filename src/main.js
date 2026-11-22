@@ -9,6 +9,7 @@ import { DatabaseSync } from 'node:sqlite'
 
 app.setName("Muon")
 
+
 var tabManager = null;
 var settingsManager = null;
 var metadataManager = null;
@@ -69,6 +70,8 @@ app.whenReady().then(async () => {
 
 
 app.on('window-all-close', () => {
+	tabManager.close()
+	providerManager.close()
 	app.quit()
 })
 
@@ -90,8 +93,17 @@ ipcMain.on('home-create-tab', async (event, metadata) => {
 		}
 	})
 
+	// clears preview so status code 431 is not returned in pdf.js
+	const metadataClone = (({ preview, ...rest }) => rest)(metadata)
+
+	metadata.data = Buffer.from(JSON.stringify(metadataClone), 'utf-8').toString('base64url')
+	metadata.settings = await settingsManager.getSettings();
+
 	const key = await tabManager.createTab(metadata)
 	tabManager.selectTab(key)
+	if (metadata.preview) {
+		tabManager.sendHome("main-document-opened", metadata)
+	}
 })
 
 
@@ -106,14 +118,22 @@ ipcMain.handle('home-get-settings', async () => {
 })
 
 ipcMain.handle('home-save-document', async (event, filepath) => {
+
+	const filehash = await MetadataManager.hashFile(filepath)
+	let metadata = metadataManager.getMetadata(filehash)
+
+	if (metadata !== undefined) return metadata
+
 	if (settingsManager.settings.providers.name === "local") {
-		return metadataManager.createMetadata({
-			hash: await MetadataManager.hashFile(filepath),
+		metadata = metadataManager.createMetadata({
+			hash: filehash,
 			title: path.parse(filepath).name,
 			url: filepath,
 			provider: "local",
 		})
 	}
+
+	return metadata
 })
 
 
@@ -135,12 +155,34 @@ ipcMain.handle('home-get-directory', async () => {
 	})
 })
 
+ipcMain.once("home-is-ready", ()  => {
+	tabManager.sendHome("main-load-recently-opened", metadataManager.getRecentlyOpened())
+})
+
 ipcMain.on('tabs-focus-tab', (event, key) => {
 	tabManager.focusTab(key)
 })
 
 ipcMain.on('tabs-remove-tab', (event, key) => {
 	tabManager.removeTab(key)
+})
+
+ipcMain.on('pdfjs-update-metadata', (event, metadata) => {
+	metadataManager.updateMetadata({
+		where: {
+			key: "hash",
+			value: metadata.hash
+		},
+		values: {
+			pages: metadata.pages,
+			title: metadata.title,
+			preview: metadata.preview,
+		}
+	})
+
+	if (metadata.preview) {
+		tabManager.sendHome("main-document-opened", metadata)
+	}
 })
 
 class TabManager {
@@ -183,6 +225,10 @@ class TabManager {
 
 	focusTab(key) {
 		this.#setTab(key)
+	}
+
+	sendHome(event, data) {
+		this.tabs.get("home").webContents.send("main-metadata", event, data)
 	}
 
 	_forceResize() {
@@ -257,6 +303,12 @@ class TabManager {
 			this.tabs.delete(key)
 		}
 	}
+
+	close() {
+		for (const tab of this.tabs) {
+			tab.webContents.close()
+		}
+	}
 }
 
 
@@ -269,6 +321,8 @@ class SettingsManager {
 	}
 
 	async getSettings() {
+		if (this.settings !== null) return this.settings;
+
 		let settings = this.settings;
 
 		try {
@@ -334,6 +388,18 @@ class MetadataManager {
 		`)
 
 		return insert.get(options)
+	}
+
+	getMetadata(hash) {
+		return this._db.prepare("SELECT * FROM metadata WHERE hash = :hash ").get({ hash })
+	}
+
+	getRecentlyOpened() {
+		return this._db.prepare(`
+			SELECT * FROM metadata
+			WHERE opened_at IS NOT NULL 
+			ORDER BY opened_at DESC LIMIT 20;
+		`).all()
 	}
 
 	updateMetadata(options) {
@@ -405,5 +471,9 @@ class ProviderManager {
 
 	get url () {
 		return `http://${this._host}:${this._port}`
+	}
+
+	close() {
+		this._provider.kill()
 	}
 }

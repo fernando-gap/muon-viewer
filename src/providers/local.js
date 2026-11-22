@@ -5,8 +5,9 @@ import stream from 'node:stream/promises'
 export default function providerLocal(callback) {
 	const app = express()
 
-	app.get("/:pdf", async (req, res) => {
-		stream.pipeline(fs.createReadStream(req.params.pdf), res)
+	app.get("/", async (req, res) => {
+		const data = JSON.parse(Buffer.from(req.query.data, "base64url").toString("utf-8"))
+		stream.pipeline(fs.createReadStream(data.url), res)
 	})
 
 	app.get("/list", (req, res) => {
@@ -18,3 +19,5 @@ export default function providerLocal(callback) {
 
 	return app;
 }
+
+providerLocal((port) => console.log("started on ", port))

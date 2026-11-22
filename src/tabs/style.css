@@ -26,6 +26,7 @@ svg {
 .tab-header {
 	background-color: #38383D;
 	display: flex;
+	cursor: default;
 }
 
 .tab-inner {
@@ -39,6 +40,7 @@ svg {
 	flex-grow: 1;
 	margin-left: 1px;
 	padding: 4px 0px;
+	cursor: default;
 }
 
 .tab-title {

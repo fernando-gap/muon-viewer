@@ -6,5 +6,7 @@ contextBridge.exposeInMainWorld('electron', {
 	getDirectory: (callback) => ipcRenderer.invoke("home-get-directory").then(callback),
 	getSettings: (callback) => ipcRenderer.invoke("home-get-settings").then(callback),
 	getDocument: (callback) => ipcRenderer.invoke("home-get-document").then(callback),
-	saveDocument: (filepath, callback) => ipcRenderer.invoke("home-save-document", filepath).then(callback)
+	saveDocument: (filepath, callback) => ipcRenderer.invoke("home-save-document", filepath).then(callback),
+	onMetadata: (cb) => ipcRenderer.on("main-metadata", (_, event, metadata) => cb(event, metadata)),
+	IamReady: (cb) => ipcRenderer.send("home-is-ready")
 })

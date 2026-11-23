@@ -14,6 +14,7 @@ var tabManager = null;
 var settingsManager = null;
 var metadataManager = null;
 var providerManager = null;
+var annotationStorage = null;
 
 app.whenReady().then(async () => {
 
@@ -32,10 +33,9 @@ app.whenReady().then(async () => {
 		provider: settingsManager.settings.providers.name,
 		onPort: (url) => {
 			settingsManager.settings.providers.url = url;
-			console.log(url)
+			console.log("provider:", url)
 		},
 		onReady: () => {
-
 			console.log("create window")
 
 			const win = new BaseWindow({ frame: false });
@@ -53,10 +53,46 @@ app.whenReady().then(async () => {
 			tabs.setBounds(screen.getPrimaryDisplay().bounds)
 			win.contentView.addChildView(tabs)
 
+
+			console.log("connect to database")
+
+			const db = new DatabaseSync(databasePath);
+
+			db.exec(`
+				CREATE TABLE IF NOT EXISTS metadata (
+					hash  PRIMARY KEY,
+					title TEXT NOT NULL,
+					url TEXT NOT NULL,
+					provider TEXT NOT NULL,
+
+					pages INTEGER DEFAULT NULL,
+					preview TEXT DEFAULT NULL,
+
+					opened_at TEXT NULL,
+					created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+					updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+				) WITHOUT ROWID;
+
+				CREATE TABLE IF NOT EXISTS annotation (
+					id INTEGER PRIMARY KEY,
+					hash REFERENCES metadata(hash),
+					storage TEXT NOT NULL,
+					type INTEGER,
+					page INTEGER,
+					annotation BLOB,
+					created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+					updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+				);
+			`)
+
+			console.log("start annotation storage")
+			annotationStorage = new AnnotationStorage(db);
+
+
 			console.log("instantiate managers")
 
-			metadataManager = new MetadataManager(databasePath);
-			tabManager = new TabManager(win, tabs, viewerFile, viewerPreload)
+			metadataManager = new MetadataManager(db);
+			tabManager = new TabManager(win, tabs, viewerFile, viewerPreload);
 
 			console.log("change provider")
 
@@ -65,8 +101,7 @@ app.whenReady().then(async () => {
 	})
 
 	providerManager.createProvider();
-})
-.catch(console.err)
+}).catch(console.err)
 
 
 app.on('window-all-close', () => {
@@ -80,6 +115,22 @@ ipcMain.on('tabview-height', (event, height) => {
 		tabManager.height = height;
 	}
 })
+
+ipcMain.handle("pdfjs-save-annotation", (event, annotation) => {
+	const metadata = tabManager.getTabMetadata(event.sender)
+	const saved = annotationStorage.save(annotation, metadata)
+	return saved.id
+})
+
+ipcMain.on("pdfjs-update-annotation", (event, id, annotation) => {
+	annotationStorage.update(id, annotation)
+})
+
+ipcMain.handle("pdfjs-get-page-annotations", (event, pageIndex) => {
+	const metadata = tabManager.getTabMetadata(event.sender)
+	return annotationStorage.getPage(metadata.hash, pageIndex)
+})
+
 
 
 ipcMain.on('home-create-tab', async (event, metadata) => {
@@ -216,6 +267,12 @@ class TabManager {
 			this._height = value;
 		}
 	}
+
+	getTabMetadata(tab) {
+		for (const [_, value] of this.tabs) {
+			if (tab === value.webContents) return value.metadata;
+		}
+	}
 	
 	selectTab(key) {
 		if (this.#setTab(key))  {
@@ -257,12 +314,13 @@ class TabManager {
 	}
 
 	async createTab(metadata) {
-		console.log(this._preload)
 		const view = new WebContentsView({
 			webPreferences: {
 				preload: this._preload
 			}
 		});
+
+		view.metadata = metadata;
 
 		const key = crypto.randomUUID()
 
@@ -351,24 +409,8 @@ class SettingsManager {
 }
 
 class MetadataManager {
-	constructor(path) {
-		this._db = new DatabaseSync(path);
-
-		this._db.exec(`
-			CREATE TABLE IF NOT EXISTS metadata (
-				hash  PRIMARY KEY,
-				title TEXT NOT NULL,
-				url TEXT NOT NULL,
-				provider TEXT NOT NULL,
-
-				pages INTEGER DEFAULT NULL,
-				preview TEXT DEFAULT NULL,
-
-				opened_at TEXT NULL,
-				created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-				updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-			)
-		`)
+	constructor(db) {
+		this._db = db
 	}
 
 	createMetadata(options) {
@@ -475,5 +517,53 @@ class ProviderManager {
 
 	close() {
 		this._provider.kill()
+	}
+}
+
+
+class AnnotationStorage {
+	constructor(db) {
+		this._db = db
+	}
+
+	save(annotation, metadata)  {
+		console.log(annotation)
+		const prepare = this._db.prepare(`
+			INSERT INTO annotation (hash, storage, type, page, annotation)
+			VALUES (:hash, :storage, :type, :page, :annotation)
+			RETURNING *;
+		`)
+
+		return prepare.get({
+			hash: metadata.hash,
+			storage: "local",
+			type: annotation.annotationType,
+			page: annotation.pageIndex,
+			annotation: JSON.stringify(annotation)
+		})
+	}
+
+	update(id, annotation)  {
+		const prepare = this._db.prepare(`
+			UPDATE annotation 
+			SET annotation = :annotation, updated_at = :updated_at
+			WHERE id = :id
+		`)
+
+		prepare.run({
+			id: id,
+			annotation: JSON.stringify(annotation),
+			updated_at: MetadataManager.getCurrentTimestamp()
+		})
+	}
+
+	getPage(hash, pageIndex) {
+		return this._db.prepare(`
+			SELECT * FROM annotation
+			WHERE hash = :hash and page = :page
+		`).all({
+			hash: hash,
+			page: pageIndex,
+		})
 	}
 }

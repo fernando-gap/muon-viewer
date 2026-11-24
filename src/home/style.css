@@ -444,3 +444,7 @@ position: fixed;
 	font-size: 0.8em;
 	padding-top: 1px;
 }
+
+.row-shown {
+	display: table-row;
+}

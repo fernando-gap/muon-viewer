@@ -187,6 +187,11 @@ ipcMain.handle('home-save-document', async (event, filepath) => {
 	return metadata
 })
 
+ipcMain.handle('home-get-all-metadata', () => { 
+	return metadataManager.getAllMetadata()
+})
+
+
 
 
 ipcMain.handle('home-get-document', async () => {
@@ -434,6 +439,10 @@ class MetadataManager {
 
 	getMetadata(hash) {
 		return this._db.prepare("SELECT * FROM metadata WHERE hash = :hash ").get({ hash })
+	}
+
+	getAllMetadata() {
+		return this._db.prepare("SELECT * FROM metadata").all()
 	}
 
 	getRecentlyOpened() {

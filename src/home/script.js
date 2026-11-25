@@ -6,7 +6,7 @@ function createTemplate(html) {
 }
 
 
-function addMenu(options, addContentCallback) {
+function addMenu(options, addContentCallback, afterCallback) {
 	const parentSidebarEl = document.getElementById(options.parentSidebarId);
 	const parentContentEl = document.getElementById(options.parentContentId);
 
@@ -39,6 +39,9 @@ function addMenu(options, addContentCallback) {
 		} else {
 			selectSidebarContent(options)
 		}
+
+		if (afterCallback !== undefined)
+			afterCallback(options)
 	})
 
 	if (addContentCallback !== undefined)
@@ -142,25 +145,6 @@ function formatDate(date) {
 
 
 window.addEventListener("DOMContentLoaded", () => {
-//	document.getElementById("test").addEventListener("click", () => {
-//		const metadata = {
-//			title: "hello world this is crazy",
-//			url: "somewhere.pdf"
-//		}
-//		window.electron.createAndSelectTab(metadata)
-//	})
-	//
-
-//window.electron = {
-//	getSettings: (callback) => {
-//		callback({
-//			providers: {
-//
-//			}
-//		})
-//	}
-//}
-
 	window.electron.getSettings((settings) => {
 
 		const preferencesMenu = {
@@ -183,166 +167,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 		createRecentlyOpen(sidebarIcon)
 		createDocumentSearch(sidebarIcon)
-
-
-		addMenu({ 
-			name: "🖍️",
-			...sidebarIcon
-		}, (options) => {
-			const t = createTemplate(`
-				<div id="content-search-container">
-					<div class="content-search-header">
-						<h2>Highlights</h2>
-						<input 
-							type="input" 
-							id="content-highlight-input"
-							class="content-search-input" 
-							placeholder="🔍 Search highlights..."
-						/>
-						
-						<div style="flex-grow: 1">
-							<div style="display: flex;">
-								<button popovertarget="highlight-search-dropdown" class="highlight-button-dropdown">
-									<span>All Documents</span>
-									<span class="chevron">⌄</span>
-								</button>
-								<div id="highlight-search-dropdown" popover="auto">
-									<div class="dropdown-content dropdown-scroll">
-										<input type="search" placeholder="Find document..." id="find-document">
-										<button data-document-id="" id="all-documents">
-											<span>✔️</span>
-											<span>All documents</span>
-										</button>
-										<div class="dropdown-scroll">
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-											<button class="dropdown-list">
-												<span class="visibility-hidden">✔️</span>
-												<span>The linux programming interface 2nd</span>
-											</button>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<select class="content-highlight-filter-date">
-							<option>Newest first</option>
-						</select>
-					</div>
-					</div>
-					<div class="content-table-scroll">
-						<table class="content-table">
-							<colgroup>
-								<col style="width: 40%">
-								<col style="width: 40%">
-								<col style="width: 20%">
-							</colgroup>
-
-							<thead>
-								<tr>
-									<th scope="col">Highlight</th>
-									<th scope="col">Comment</th>
-									<th scope="col">Source</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td>
-										<p class="content-highlight-column">
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-										</p>
-										<button class="showmoreless">Show more</button>
-									</td>
-									<td>
-										<p class="content-highlight-column">
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-											A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste
-										</p>
-										<button class="showmoreless">Show more</button>
-									</td>
-									<td>
-										<p class="content-highlight-column">The linux programming interface</p>
-										<div class="content-highlight-date">Page 84 · 19 Nov 2026</div>
-											
-									</td>
-								</tr>
-								<tr>
-									<td>
-										<p>A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste</p>
-									</td>
-									<td>test</td>
-									<td>test</td>
-								</tr>
-								<tr>
-									<td>
-										<span>A very long title for pdf -- Anasarchive astuhaoesuh oenstuh osntuh onste</span>
-									</td>
-									<td>test</td>
-									<td>test</td>
-								</tr>
-							</div>
-						</tbody>
-					</table>
-				</div>
-			`)
-
-			options.contentEl.append(t)
-
-		})
+		createHighlightSearch(sidebarIcon)
 
 		addMenu({
 			name: "⚙️",
@@ -626,8 +451,6 @@ function createDocumentSearch(options) {
 			const tbody = document.getElementById("pdf-search-tbody")
 			const rows = tbody.querySelectorAll("tr")
 
-			console.log(e.target.value==="")
-
 			if (e.target.value === "") {
 				for (const row of rows) {
 					row.classList.remove("box-hidden")
@@ -648,7 +471,7 @@ function createDocumentSearch(options) {
 						.map(word => word.toLowerCase().startsWith(e.target.value.toLowerCase()))
 						.indexOf(true)
 				) {
-					row.classList.remove("box-shown")
+					row.classList.remove("box-hidden")
 					row.classList.add("row-shown")
 				} 
 			}
@@ -679,5 +502,275 @@ function createDocumentSearch(options) {
 
 
 	addMenu({ name: "🔎", ...options }, createContent)
+}
 
+
+function createHighlightSearch(options) {
+
+	const onDropdownClick = (e) => {
+		const buttons = document.querySelectorAll("#dropdown-content button")
+		const buttonLabel = document.getElementById("document-selected-label")
+		const searchInput = document.getElementById("content-highlight-input")
+
+		for (const button of buttons) {
+			button.children[0].classList.add("visibility-hidden")
+		}
+
+		const buttonClosest = e.target.closest("button")
+
+		buttonClosest.children[0].classList.remove("visibility-hidden")
+
+		buttonLabel.textContent = buttonClosest.children[1].textContent
+		buttonLabel.dataset.documentId = buttonClosest.dataset.documentId
+
+		const tbody = document.getElementById("highlight-tbody")
+		const rows = tbody.querySelectorAll("tr")
+
+		if (buttonClosest.id === "all-documents") {
+			for (const row of rows) {
+				row.classList.remove("box-hidden")
+				row.classList.add("row-shown")
+			}
+			return;
+		}
+
+
+		for (const row of rows) {
+			row.classList.remove("row-shown")
+			row.classList.add("box-hidden")
+		}
+
+		for (const row of rows) {
+			if (row.dataset.documentId === buttonLabel.dataset.documentId) {
+
+				if (searchInput.value !== "") {
+					const columns = row.querySelectorAll("p")
+
+					for (let i = 0; i < columns.length-2; i++) {
+						const hasMatch = columns[i].textContent.trim().split(" ").map(word => {
+							return searchInput.value.toLowerCase().startsWith(word.toLowerCase())
+								|| word.toLowerCase().startsWith(searchInput.value)
+						})
+
+						if (~hasMatch.indexOf(true)) {
+							row.classList.remove("box-hidden")
+							row.classList.add("row-shown")
+							break
+						} 
+					}
+				} else {
+					row.classList.remove("box-hidden")
+					row.classList.add("row-shown")
+				}
+			} 
+		}
+	}
+
+	const createDropdownRow = (metadata) => {
+		const t = createTemplate(`
+			<button class="dropdown-list" data-document-id="${metadata.hash}">
+				<span class="visibility-hidden">✔️</span>
+				<span class="dropdown-text">${metadata.title}</span>
+			</button>
+		`)
+
+		t.firstElementChild.addEventListener(("click"), onDropdownClick)
+		return t
+	}
+
+	const createAnnotationRow = (metadata) => {
+
+		const comment = metadata.annotation.popup ? metadata.annotation.popup.contents : "—";
+
+		const t = createTemplate(`
+			<tr data-document-id="${metadata.hash}">
+				<td>
+					<p class="content-highlight-column highlight-wrap">
+						${metadata.annotation.text}
+					</p>
+					<button class="showmoreless">Show more</button>
+				</td>
+				<td>
+					<p class="content-highlight-column">${comment}</p>
+					<button class="showmoreless">Show more</button>
+				</td>
+				<td>
+					<p class="content-highlight-column">${metadata.title}</p>
+					<div class="content-highlight-date">
+						Page ${metadata.annotation.pageIndex} · ${formatDate(metadata.updated_at)}
+					</div>
+				</td>
+			</tr>
+		`)
+
+		for (const btn of t.querySelectorAll('button')) {
+			btn.addEventListener("click", (e) => {
+				const collapsed = e.target
+					.previousElementSibling
+					.classList.toggle("content-highlight-column")
+
+				e.target.textContent = collapsed ? "Show more" : "Show less";
+			})
+		}
+
+		return t
+	}
+
+	const createContent = (options) => {
+		const t = createTemplate(`
+			<div id="content-search-container">
+				<div class="content-search-header">
+					<h2>Highlights</h2>
+					<input 
+						type="input" 
+						id="content-highlight-input"
+						class="content-search-input" 
+						placeholder="🔍 Search highlights..."
+					/>
+					
+					<div style="flex-grow: 1">
+						<div style="display: flex;">
+							<button 
+								popovertarget="highlight-search-dropdown" 
+								class="highlight-button-dropdown"
+							>
+								<span id="document-selected-label" class="dropdown-text">All Documents</span>
+								<span class="chevron">⌄</span>
+							</button>
+							<div id="highlight-search-dropdown" popover="auto">
+								<div class="dropdown-content dropdown-scroll" id="dropdown-content">
+									<input type="search" placeholder="Find document..." id="find-document">
+									<button id="all-documents">
+										<span>✔️</span>
+										<span>All documents</span>
+									</button>
+									<div class="dropdown-scroll" id="highlight-dropdown-id">
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<select class="content-highlight-filter-date">
+						<option>Newest first</option>
+					</select>
+				</div>
+				</div>
+				<div class="content-table-scroll">
+					<table class="content-table">
+						<colgroup>
+							<col style="width: 40%">
+							<col style="width: 40%">
+							<col style="width: 20%">
+						</colgroup>
+						<thead>
+							<tr>
+								<th scope="col">Highlight</th>
+								<th scope="col">Comment</th>
+								<th scope="col">Source</th>
+							</tr>
+						</thead>
+						<tbody id="highlight-tbody"></tbody>
+					</table>
+				</div>
+			</div>
+		`)
+
+
+		t.getElementById("all-documents").addEventListener("click", onDropdownClick)
+
+		t.getElementById("find-document").addEventListener("input", (e) => {
+			const dropdown = document.getElementById("highlight-dropdown-id")
+			const buttons = dropdown.querySelectorAll("button")
+
+			if (e.target.value === "") {
+				for (const button of buttons) {
+					button.classList.remove("box-hidden")
+				}
+				return;
+			}
+
+			for (const button of buttons) {
+				button.classList.add("box-hidden")
+			}
+
+			for (const button of buttons) {
+				const hasMatch = button.children[1].textContent.trim().split(" ")
+						.map(word => word.toLowerCase().startsWith(e.target.value.toLowerCase()))
+
+				if (~hasMatch.indexOf(true)) {
+					button.classList.remove("box-hidden")
+				} 
+			}
+		})
+
+		t.getElementById("content-highlight-input").addEventListener("input", (e) => {
+			const tbody = document.getElementById("highlight-tbody")
+			const rows = tbody.querySelectorAll("tr")
+
+			if (e.target.value === "") {
+				for (const row of rows) {
+					row.classList.remove("box-hidden")
+					row.classList.add("row-shown")
+				}
+				return;
+			}
+
+			for (const row of rows) {
+				row.classList.remove("row-shown")
+				row.classList.add("box-hidden")
+			}
+
+			for (const row of rows) {
+				const columns = row.querySelectorAll("p")
+
+				for (const text of columns) {
+
+					const hasMatch = text.textContent.trim().split(" ").map(word => {
+						return e.target.value.toLowerCase().startsWith(word.toLowerCase())
+							|| word.toLowerCase().startsWith(e.target.value)
+					})
+
+					if (~hasMatch.indexOf(true)) {
+						row.classList.remove("box-hidden")
+						row.classList.add("row-shown")
+						break
+					} 
+				}
+			}
+		})
+
+		options.contentEl.append(t)
+
+		window.electron.getAllAnnotations((metadatas) => {
+
+			console.log(metadatas)
+
+			const dropdownParent = document.getElementById("highlight-dropdown-id")
+			const tableParent = document.getElementById("highlight-tbody")
+
+			const documentMap = new Map();
+
+			for (const metadata of metadatas) {
+
+				const annotationRow = createAnnotationRow(metadata)
+				tableParent.append(annotationRow)
+
+				if (documentMap.get(metadata.hash)) continue
+				documentMap.set(metadata.hash, true)
+
+				const dropdownRow = createDropdownRow(metadata)
+				dropdownParent.append(dropdownRow)
+			}
+
+		})
+	}
+
+	addMenu({ name: "🖍️", ...options }, createContent, (options) => {
+		const showButton = options.contentEl.querySelectorAll(".showmoreless")
+		for (const button of showButton) {
+			const text = button.previousElementSibling
+			button.hidden = text.scrollHeight <= text.clientHeight;
+		}
+	})
 }

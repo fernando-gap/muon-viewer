@@ -10,4 +10,5 @@ contextBridge.exposeInMainWorld('electron', {
 	onMetadata: (cb) => ipcRenderer.on("main-metadata", (_, event, metadata) => cb(event, metadata)),
 	IamReady: () => ipcRenderer.send("home-is-ready"),
 	getAllMetadata: (cb) => ipcRenderer.invoke("home-get-all-metadata").then(cb),
+	getAllAnnotations: (cb) => ipcRenderer.invoke("home-get-all-annotations").then(cb),
 })

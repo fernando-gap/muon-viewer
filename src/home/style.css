@@ -76,7 +76,7 @@ position: fixed;
 }
 
 .box-hidden {
-	display: none;
+	display: none!important;
 }
 
 .content-preferences {
@@ -217,6 +217,10 @@ position: fixed;
 	padding: 10px 12px;
 }
 
+.content-table td {
+	vertical-align: top;
+}
+
 .content-search-icon {
 	margin-right: 10px;
 }
@@ -240,6 +244,12 @@ position: fixed;
 	overflow: hidden;
 	padding: 0;
 	margin: 0;
+}
+
+.highlight-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .showmoreless {
@@ -447,4 +457,23 @@ position: fixed;
 
 .row-shown {
 	display: table-row;
+}
+
+#highlight-dropdown-id {
+	display: flex;
+	flex-direction: column;
+}
+
+.dropdown-text {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.box-shown-inline-flex {
+	display: inline-flex;
+}
+
+#document-selected-label {
+	padding-right: 15px;
 }

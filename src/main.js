@@ -191,6 +191,11 @@ ipcMain.handle('home-get-all-metadata', () => {
 	return metadataManager.getAllMetadata()
 })
 
+ipcMain.handle('home-get-all-annotations', () => { 
+	return annotationStorage.listAnnotations()
+})
+
+
 
 
 
@@ -574,5 +579,12 @@ class AnnotationStorage {
 			hash: hash,
 			page: pageIndex,
 		})
+	}
+
+	listAnnotations() {
+		return this._db.prepare(`
+			SELECT * FROM annotation a
+			JOIN metadata m ON a.hash = m.hash
+		`).all().map(row => ({ ...row, annotation: JSON.parse(row.annotation)}))
 	}
 }

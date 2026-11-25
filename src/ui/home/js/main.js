@@ -1,7 +1,7 @@
 import { createRecentlyOpen } from './sidebar/recently-opened.js'
 import { createDocumentSearch } from './sidebar/document-search.js'
 import { createHighlightSearch } from './sidebar/highlight-search.js'
-import { addDropdown, addMenu } from './utils.js'
+import { createTemplate, addDropdown, addMenu } from './utils.js'
 
 window.addEventListener("DOMContentLoaded", () => {
 	window.electron.getSettings((settings) => {
@@ -54,10 +54,6 @@ window.addEventListener("DOMContentLoaded", () => {
 			name: "🎨 Theme",
 			...preferencesMenu
 		})
-
-		
-		// query documents
-
 	})
 }) 
 

@@ -1,7 +1,7 @@
 import { createRecentlyOpen } from './sidebar/recently-opened.js'
 import { createDocumentSearch } from './sidebar/document-search.js'
 import { createHighlightSearch } from './sidebar/highlight-search.js'
-import { createTemplate, addDropdown, addMenu } from './utils.js'
+import { createTemplate, addDropdown, addMenu, selectSidebar } from './utils.js'
 
 window.addEventListener("DOMContentLoaded", () => {
 	window.electron.getSettings((settings) => {
@@ -53,6 +53,46 @@ window.addEventListener("DOMContentLoaded", () => {
 		addMenu({
 			name: "🎨 Theme",
 			...preferencesMenu
+		}, (options) => {
+
+			const t = createTemplate(`
+				<h2>Theme</h2>
+				<h3>Page Colors</h3>
+				<div>
+					<div>
+						<label for="theme-fg">Foreground</label>
+						<input type="color" id="theme-fg" value="#ff0000">
+					<div>
+						<label for="theme-bg">Background</label>
+						<input type="color" id="theme-bg" value="#ff0000">
+					</div>
+				</div>
+
+				<h3>Highlight Colors</h3>
+				<div>
+					<div>
+						<label for="theme-color-1">Color 1</label>
+						<input type="color" id="theme-color-1" value="#ff0000">
+					</div>
+
+					<div>
+						<label for="theme-color-2">Color 2</label>
+						<input type="color" id="theme-color-2" value="#ff0000">
+					</div>
+					<div>
+						<label for="theme-color-3">Color 3</label>
+						<input type="color" id="theme-color-3" value="#ff0000">
+					</div>
+
+					<div>
+						<label for="theme-color-4">Color 4</label>
+						<input type="color" id="theme-color-4" value="#ff0000">
+					</div>
+				</div>
+			`)
+
+			options.contentEl.append(t)
+
 		})
 	})
 }) 

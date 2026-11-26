@@ -1,3 +1,7 @@
+import crypto from 'node:crypto'
+import stream from 'node:stream/promises'
+import { createReadStream } from 'node:fs'
+
 export class MetadataManager {
 	constructor(db) {
 		this._db = db

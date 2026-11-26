@@ -64,7 +64,7 @@ const createContent = (options) => {
 		const rows = Array.from(document.querySelectorAll("#pdf-search-tbody [data-opened-at]"))
 
 		rows.sort((a, b) => {
-			if (!swap.lastOpened) return new Date(a.dataset.openedAt)  - new Date(b.dataset.openedAt)
+			if (swap.lastOpened) return new Date(a.dataset.openedAt)  - new Date(b.dataset.openedAt)
 			return new Date(b.dataset.openedAt)  - new Date(a.dataset.openedAt)
 		})
 

@@ -246,6 +246,7 @@ const createContent = (options) => {
 
 		if (e.target.value === "") {
 			for (const button of buttons) {
+				button.children[1].textContent = button.children[1].textContent
 				button.classList.remove("box-hidden")
 			}
 			return;
@@ -256,10 +257,27 @@ const createContent = (options) => {
 		}
 
 		for (const button of buttons) {
-			const hasMatch = button.children[1].textContent.trim().split(" ")
-					.map(word => word.toLowerCase().startsWith(e.target.value.toLowerCase()))
 
-			if (~hasMatch.indexOf(true)) {
+			const original = button.children[1].textContent.trim()
+			const textContent = button.children[1].textContent.trim().toLowerCase()
+			const inputValue = e.target.value.trim().toLowerCase()
+
+			const match = textContent.toLowerCase().indexOf(inputValue)
+
+			if (match === -1) continue
+
+			const matchEnd = match + inputValue.length
+
+			const bounds = {
+				textStart: original.substring(0, match),
+				match: original.substring(match, matchEnd),
+				textEnd: original.slice(matchEnd)
+			}
+
+			const newInnerHtml = `${bounds.textStart}<mark>${bounds.match}</mark>${bounds.textEnd}`
+
+			if (~match) {
+				button.children[1].innerHTML = newInnerHtml
 				button.classList.remove("box-hidden")
 			} 
 		}
@@ -271,6 +289,9 @@ const createContent = (options) => {
 
 		if (e.target.value === "") {
 			for (const row of rows) {
+				for (const col of row.querySelectorAll("p")) {
+					col.textContent = col.textContent
+				}
 				row.classList.remove("box-hidden")
 				row.classList.add("row-shown")
 			}
@@ -287,12 +308,26 @@ const createContent = (options) => {
 
 			for (const text of columns) {
 
-				const hasMatch = text.textContent.trim().split(" ").map(word => {
-					return e.target.value.toLowerCase().startsWith(word.toLowerCase())
-						|| word.toLowerCase().startsWith(e.target.value)
-				})
+				const original = text.textContent.trim()
+				const textContent = text.textContent.trim().toLowerCase()
+				const inputValue = e.target.value.trim().toLowerCase()
 
-				if (~hasMatch.indexOf(true)) {
+				const match = textContent.toLowerCase().indexOf(inputValue)
+
+				if (match === -1) continue
+
+				const matchEnd = match + inputValue.length
+
+				const bounds = {
+					textStart: original.substring(0, match),
+					match: original.substring(match, matchEnd),
+					textEnd: original.slice(matchEnd)
+				}
+
+				const newInnerHtml = `${bounds.textStart}<mark>${bounds.match}</mark>${bounds.textEnd}`
+
+				if (~match) {
+					text.innerHTML = newInnerHtml
 					row.classList.remove("box-hidden")
 					row.classList.add("row-shown")
 					break

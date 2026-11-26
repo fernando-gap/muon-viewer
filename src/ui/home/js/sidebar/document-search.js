@@ -114,6 +114,8 @@ const createContent = (options) => {
 
 		if (e.target.value === "") {
 			for (const row of rows) {
+				const title = row.querySelector("span.content-search-title")
+				title.textContent = title.textContent
 				row.classList.remove("box-hidden")
 				row.classList.add("row-shown")
 			}
@@ -128,10 +130,25 @@ const createContent = (options) => {
 		for (const row of rows) {
 			const title = row.querySelector("span.content-search-title")
 
-			if (~title.textContent.split(" ")
-					.map(word => word.toLowerCase().startsWith(e.target.value.toLowerCase()))
-					.indexOf(true)
-			) {
+			const textContent = title.textContent.trim().toLowerCase()
+			const inputValue = e.target.value.trim().toLowerCase()
+
+			const match = textContent.toLowerCase().indexOf(inputValue)
+
+			if (match === -1) continue
+
+			const matchEnd = match + inputValue.length
+
+			const bounds = {
+				textStart: title.textContent.substring(0, match),
+				match: title.textContent.substring(match, matchEnd),
+				textEnd: title.textContent.slice(matchEnd)
+			}
+
+			const newInnerHtml = `${bounds.textStart}<mark>${bounds.match}</mark>${bounds.textEnd}`
+
+			if (~match) {
+				title.innerHTML = newInnerHtml
 				row.classList.remove("box-hidden")
 				row.classList.add("row-shown")
 			} 

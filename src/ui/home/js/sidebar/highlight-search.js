@@ -16,7 +16,7 @@ const onDropdownClick = (e) => {
 	buttonLabel.textContent = buttonClosest.children[1].textContent
 	buttonLabel.dataset.documentId = buttonClosest.dataset.documentId
 
-	const tbody = document.getElementById("highlight-tbody")
+	const tbody = document.getElementById("highlight-search-tbody")
 	const rows = tbody.querySelectorAll("tr")
 
 	if (buttonClosest.id === "all-documents") {
@@ -78,18 +78,18 @@ const createAnnotationRow = (metadata) => {
 	const t = createTemplate(`
 		<tr data-document-id="${metadata.hash}">
 			<td>
-				<p class="content-highlight-column highlight-wrap">
+				<p class="content-highlight-column highlight-wrap" data-annotation>
 					${metadata.annotation.text}
 				</p>
 				<button class="showmoreless">Show more</button>
 			</td>
 			<td>
-				<p class="content-highlight-column">${comment}</p>
+				<p class="content-highlight-column" data-comment>${comment}</p>
 				<button class="showmoreless">Show more</button>
 			</td>
 			<td>
-				<p class="content-highlight-column">${metadata.title}</p>
-				<div class="content-highlight-date">
+				<p class="content-highlight-column" data-title>${metadata.title}</p>
+				<div class="content-highlight-date" data-updated-at="${metadata.updated_at}">
 					Page ${metadata.annotation.pageIndex} · ${formatDate(metadata.updated_at)}
 				</div>
 			</td>
@@ -144,8 +144,9 @@ const createContent = (options) => {
 					</div>
 				</div>
 
-				<select class="content-highlight-filter-date">
+				<select class="content-highlight-filter-date" id="dropdown-date-highlight">
 					<option>Newest first</option>
+					<option>Oldest first</option>
 				</select>
 			</div>
 			</div>
@@ -158,16 +159,83 @@ const createContent = (options) => {
 					</colgroup>
 					<thead>
 						<tr>
-							<th scope="col">Highlight</th>
-							<th scope="col">Comment</th>
-							<th scope="col">Source</th>
+							<th scope="col" id="highlight-header-annotation">Highlight</th>
+							<th scope="col" id="highlight-header-comment">Comment</th>
+							<th scope="col" id="highlight-header-source">Source</th>
 						</tr>
 					</thead>
-					<tbody id="highlight-tbody"></tbody>
+					<tbody id="highlight-search-tbody"></tbody>
 				</table>
 			</div>
 		</div>
 	`)
+
+	let swap = {
+		annotation: false,
+		comment: false,
+		source: false,
+	}
+
+	t.getElementById("dropdown-date-highlight").addEventListener("change", (e) => {
+		const rows = Array.from(document.querySelectorAll("#highlight-search-tbody [data-updated-at]"))
+
+		rows.sort((a, b) => {
+			if (e.target.value === "Oldest first") return new Date(a.dataset.openedAt)  - new Date(b.dataset.openedAt)
+			return new Date(b.dataset.openedAt)  - new Date(a.dataset.openedAt)
+		})
+
+		for (const row of rows) {
+			document.getElementById("highlight-search-tbody").prepend(row.parentElement.parentElement)
+		}
+	})
+
+	t.getElementById("highlight-header-comment").addEventListener("click", () => {
+		const rows = Array.from(document.querySelectorAll("#highlight-search-tbody [data-comment]"))
+
+		if (swap.comment)
+			rows.sort((a, b) => a.textContent.trim().localeCompare(b.textContent.trim()))
+		else
+			rows.sort((a, b) => b.textContent.trim().localeCompare(a.textContent.trim()))
+
+		swap.comment = !swap.comment;
+
+		for (const row of rows) {
+			document.getElementById("highlight-search-tbody").prepend(row.parentElement.parentElement)
+		}
+
+	})
+
+	t.getElementById("highlight-header-source").addEventListener("click", () => {
+		const rows = Array.from(document.querySelectorAll("#highlight-search-tbody [data-title]"))
+
+		if (swap.source)
+			rows.sort((a, b) => a.textContent.trim().localeCompare(b.textContent.trim()))
+		else
+			rows.sort((a, b) => b.textContent.trim().localeCompare(a.textContent.trim()))
+
+		swap.source = !swap.source;
+
+		for (const row of rows) {
+			document.getElementById("highlight-search-tbody").prepend(row.parentElement.parentElement)
+		}
+
+	})
+
+	t.getElementById("highlight-header-annotation").addEventListener("click", () => {
+		const rows = Array.from(document.querySelectorAll("#highlight-search-tbody [data-annotation]"))
+
+		if (swap.annotation)
+			rows.sort((a, b) => a.textContent.trim().localeCompare(b.textContent.trim()))
+		else
+			rows.sort((a, b) => b.textContent.trim().localeCompare(a.textContent.trim()))
+
+		swap.annotation = !swap.annotation;
+
+		for (const row of rows) {
+			document.getElementById("highlight-search-tbody").prepend(row.parentElement.parentElement)
+		}
+
+	})
 
 
 	t.getElementById("all-documents").addEventListener("click", onDropdownClick)
@@ -198,7 +266,7 @@ const createContent = (options) => {
 	})
 
 	t.getElementById("content-highlight-input").addEventListener("input", (e) => {
-		const tbody = document.getElementById("highlight-tbody")
+		const tbody = document.getElementById("highlight-search-tbody")
 		const rows = tbody.querySelectorAll("tr")
 
 		if (e.target.value === "") {
@@ -238,7 +306,7 @@ const createContent = (options) => {
 	window.electron.getAllAnnotations((metadatas) => {
 
 		const dropdownParent = document.getElementById("highlight-dropdown-id")
-		const tableParent = document.getElementById("highlight-tbody")
+		const tableParent = document.getElementById("highlight-search-tbody")
 
 		const documentMap = new Map();
 

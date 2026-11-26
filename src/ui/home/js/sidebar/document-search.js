@@ -2,12 +2,12 @@ import { createTemplate, addMenu, formatDate } from '../utils.js'
 
 const createRow = (metadata) => {
 	return createTemplate(`
-		<tr id="${"pdf-" + metadata.hash}">
+		<tr data-document-id=${metadata.hash}>
 			<td class="content-search-td">
 				<span class="content-search-icon">📄</span>
 				<span class="content-search-title">${metadata.title}</span>
 			</td>
-			<td>${metadata.pages || "—"}</td>
+			<td data-pages="${metadata.pages}">${metadata.pages || "—"}</td>
 			<td data-opened-at="${metadata.opened_at}">${formatDate(metadata.opened_at) || "—"}</td>
 		</tr>
 	`)
@@ -41,9 +41,9 @@ const createContent = (options) => {
 
 					<thead>
 						<tr>
-							<th scope="col">Document</th>
-							<th scope="col">Pages</th>
-							<th scope="col">Last opened</th>
+							<th scope="col" id="pdf-header-document">Document</th>
+							<th scope="col" id="pdf-header-pages">Pages</th>
+							<th scope="col" id="pdf-header-last-opened">Last opened</th>
 						</tr>
 					</thead>
 					<tbody id="pdf-search-tbody">
@@ -53,6 +53,60 @@ const createContent = (options) => {
 		</div>
 	`)
 
+
+	let swap = {
+		lastOpened: false,
+		pages: false,
+		title: false
+	};
+
+	t.getElementById("pdf-header-last-opened").addEventListener("click", () => {
+		const rows = Array.from(document.querySelectorAll("#pdf-search-tbody [data-opened-at]"))
+
+		rows.sort((a, b) => {
+			if (!swap.lastOpened) return new Date(a.dataset.openedAt)  - new Date(b.dataset.openedAt)
+			return new Date(b.dataset.openedAt)  - new Date(a.dataset.openedAt)
+		})
+
+		swap.lastOpened = !swap.lastOpened;
+
+		for (const row of rows) {
+			document.getElementById("pdf-search-tbody").prepend(row.parentElement)
+		}
+
+	})
+
+	t.getElementById("pdf-header-document").addEventListener("click", () => {
+		const rows = Array.from(document.querySelectorAll("#pdf-search-tbody .content-search-title"))
+
+		if (swap.title)
+			rows.sort((a, b) => a.textContent.localeCompare(b.textContent))
+		else
+			rows.sort((a, b) => b.textContent.localeCompare(a.textContent))
+
+		swap.title = !swap.title;
+
+		for (const row of rows) {
+			document.getElementById("pdf-search-tbody").prepend(row.parentElement.parentElement)
+		}
+
+	})
+
+	t.getElementById("pdf-header-pages").addEventListener("click", () => {
+		const rows = Array.from(document.querySelectorAll("#pdf-search-tbody [data-pages]"))
+
+		rows.sort((a, b) => {
+			if (!swap.pages) return a.dataset.pages - b.dataset.pages 
+			return b.dataset.pages - a.dataset.pages
+		})
+
+		swap.pages = !swap.pages;
+
+		for (const row of rows) {
+			document.getElementById("pdf-search-tbody").prepend(row.parentElement)
+		}
+
+	})
 
 	t.getElementById("content-search-input").addEventListener("input", (e) => {
 		const tbody = document.getElementById("pdf-search-tbody")
@@ -102,7 +156,7 @@ export function createDocumentSearch(options) {
 
 	window.electron.onMetadata((event, metadata) => {
 		if (event === "main-document-opened") {
-			const openedAt = document.querySelector(`#pdf-${metadata.hash} > :nth-child(3)`)
+			const openedAt = document.querySelector(`#pdf-search-tbody [data-document-id="${metadata.hash}"] > :nth-child(3)`)
 
 			openedAt.dataset.openedAt = metadata.openedAt
 			openedAt.textContent = formatDate(metadata.opened_at)

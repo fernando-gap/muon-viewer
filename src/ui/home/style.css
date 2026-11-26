@@ -209,6 +209,7 @@ position: fixed;
 	top: 0;
 	z-index 0;
 	background: var(--bg-color);
+	cursor: default;
 }
 
 .content-table th, td {

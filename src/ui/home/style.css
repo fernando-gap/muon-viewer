@@ -428,6 +428,7 @@ position: fixed;
 	border: 1px solid var(--border-color);
 	border-radius: 6px;
 	width: 100%;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 	/*
 	height: 100%;
 	object-fit: cover;
@@ -477,4 +478,131 @@ position: fixed;
 
 #document-selected-label {
 	padding-right: 15px;
+}
+
+.theme-container {
+	display: flex;
+	align-items: center;
+}
+
+.theme-label {
+	flex-grow: 1;
+	border-bottom: 1px solid var(--fg-color);
+	max-width: 256px;
+	padding: 8px 8px;
+}
+
+.theme-wrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.color-wrapper {
+	margin: auto;
+	border: 1px solid var(--fg-color);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 4px 6px;
+	min-width: 40px;
+	max-width: 200px;
+	border-radius: 6px;
+	background-color: #252528;
+	flex: 1;
+}
+
+.color-input {
+	appearance: none;
+	box-sizing: border-box;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid var(--fg);
+	background: transparent;
+	cursor: pointer;
+}
+
+.color-input::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+
+.color-input::-webkit-color-swatch {
+  border: none;
+  border-radius: 3px;
+}
+
+.table-context-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
+
+.table-context-menu:popover-open {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	background-color: var(--bg-color);
+	border: 1px solid var(--fg-color);
+	border-radius: 6px;
+	outline: none;
+	padding: 8px 8px;
+	width: 100%;
+	max-width: 186px;
+	align-items: stretch;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.table-context-menu-button {
+	appearance: none;
+	border: none;
+	color: var(--txt-color);
+	background: transparent;
+	text-align: left;
+	padding: 8px 8px;
+	display: inline-flex;
+	gap: 12px;
+	margin-top: 4px;
+	border-radius: 6px;
+}
+
+.table-context-menu-button:hover {
+	appearance: none;
+	border: none;
+	color: var(--txt-color);
+	background: rgba(74, 74, 79, 0.5);
+	text-align: left;
+	padding: 8px 8px;
+	display: inline-flex;
+	gap: 12px;
+	border-radius: 6px;
+}
+
+.table-context-menu-delete {
+	appearance: none;
+	border: none;
+	color: #E9A0A0;
+	background: transparent;
+	text-align: left;
+	padding: 8px 8px;
+	display: inline-flex;
+	gap: 12px;
+	margin-top: -4px;
+}
+
+.table-context-menu-delete:hover {
+	appearance: none;
+	border: none;
+	color: #E9A0A0;
+	background-color: rgba(233, 160, 160, 0.12);
+	text-align: left;
+	border-radius: 6px;
+	padding: 8px 8px;
+	display: inline-flex;
+	gap: 12px;
+}
+
+.table-context-menu-line {
+	border-top: 1px solid var(--fg-color); 
+	margin-top: 4px;
 }

@@ -106,6 +106,17 @@ const createAnnotationRow = (metadata) => {
 		})
 	}
 
+	t.firstElementChild.addEventListener("contextmenu", (e) => {
+		e.preventDefault()
+
+		const menu = document.getElementById("highlight-context-menu")
+
+		menu.style.left = `${e.clientX}px`;
+		menu.style.top = `${e.clientY}px`;
+
+		menu.showPopover()
+	})
+
 	return t
 }
 
@@ -168,7 +179,24 @@ const createContent = (options) => {
 				</table>
 			</div>
 		</div>
+		<div id="highlight-context-menu" class="table-context-menu" popover="auto">
+			<button class="table-context-menu-button">
+				<div>👆</div>
+				<div>Show in PDF</div>
+			</button>
+			<button class="table-context-menu-button">
+				<div>✏️</div>
+				<div>Edit comment</div></button>
+			<div class="table-context-menu-line"></div>
+			<button class="table-context-menu-delete">
+				<div>🗑️</div>
+				<div>Delete</div>
+			</button>
+		</div>
 	`)
+
+
+
 
 	let swap = {
 		annotation: false,

@@ -33,6 +33,25 @@ export class SettingsManager {
 		return {
 			providers: {
 				name: "local"
+			},
+			theme: {
+				page: {
+					background: '#353538',
+					foreground: '#c3c3c6',
+					forceColors: true
+				},
+				highlight: {
+					yellow: "#FFFF98",
+					green: "#53FFBC",
+					blue: "#80EBFF",
+					pink: "#FFCBE6",
+					red: "#FF4F5F",
+					yellow_HCM: "#FFFF98",
+					green_HCM: "#53FFBC",
+					blue_HCM: "#80EBFF",
+					pink_HCM: "#FFCBE6",
+					red_HCM: "#FF4F5F"
+				},
 			}
 		}
 	}

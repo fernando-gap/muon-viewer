@@ -1,7 +1,7 @@
 import { createTemplate, addMenu, formatDate } from '../utils.js'
 
 const createRow = (metadata) => {
-	return createTemplate(`
+	const t = createTemplate(`
 		<tr data-document-id=${metadata.hash}>
 			<td class="content-search-td">
 				<span class="content-search-icon">📄</span>
@@ -11,6 +11,19 @@ const createRow = (metadata) => {
 			<td data-opened-at="${metadata.opened_at}">${formatDate(metadata.opened_at) || "—"}</td>
 		</tr>
 	`)
+
+	t.firstElementChild.addEventListener("contextmenu", (e) => {
+		e.preventDefault()
+
+		const menu = document.getElementById("pdf-context-menu")
+
+		menu.style.left = `${e.clientX}px`;
+		menu.style.top = `${e.clientY}px`;
+
+		menu.showPopover()
+	})
+
+	return t
 }
 
 const createContent = (options) => {
@@ -50,6 +63,20 @@ const createContent = (options) => {
 					</tbody>
 				</table>
 			</div>
+		</div>
+		<div id="pdf-context-menu" class="table-context-menu" popover="auto">
+			<button class="table-context-menu-button">
+				<div>👆</div>
+				<div>Open PDF</div>
+			</button>
+			<button class="table-context-menu-button">
+				<div>✏️</div>
+				<div>Edit title</div></button>
+			<div class="table-context-menu-line"></div>
+			<button class="table-context-menu-delete">
+				<div>🗑️</div>
+				<div>Delete</div>
+			</button>
 		</div>
 	`)
 

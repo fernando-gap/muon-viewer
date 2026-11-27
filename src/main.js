@@ -162,6 +162,7 @@ ipcMain.on('home-create-tab', async (event, metadata) => {
 
 ipcMain.on('home-save-settings', async (event, key, settings) => {
 	settingsManager.settings[key] = settings
+	console.log('save', settingsManager.settings)
 	await settingsManager.saveSettings()
 })
 

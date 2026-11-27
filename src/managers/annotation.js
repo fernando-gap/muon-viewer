@@ -1,3 +1,5 @@
+import { MetadataManager } from './metadata.js'
+
 export class AnnotationStorage {
 	constructor(db) {
 		this._db = db

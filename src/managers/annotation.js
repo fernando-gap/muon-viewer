@@ -45,14 +45,17 @@ export class AnnotationStorage {
 		})
 	}
 
-	get(id) {
+	get(id, { include = ["annotation"]} = {}) {
+
 		const annotation = this._db.prepare(`
-			SELECT annotation FROM annotation a
+			SELECT ${include.join(",")} FROM annotation a
 			WHERE id = :id
 		`).get({ id })
 
+		if (annotation.annotation !== undefined)
+			annotation.annotation = JSON.parse(annotation.annotation)
 
-		return JSON.parse(annotation.annotation)
+		return annotation
 	}
 
 

@@ -1,9 +1,10 @@
 import { createTemplate, addMenu } from '../utils.js'
 
+let currentSelectedRow = null;
 
 const createPreview = (metadata) => {
 	const t = createTemplate(`
-		<div class="content-recent-size" id="recent-${metadata.hash}">
+		<div class="content-recent-size" id="recent-${metadata.hash}" data-document-id="${metadata.hash}">
 			<img class="content-recent-preview" src="${metadata.preview}">
 			<div style="display: flex; align-items: center; justify-content: center; gap: 2px;">
 				<div class="content-recent-icon">📄</div>
@@ -17,6 +18,22 @@ const createPreview = (metadata) => {
 		const hash = e.target.parentElement.id.split("-")[1]
 		window.electron.createAndSelectTab({ hash })		
 	})
+
+	t.firstElementChild.addEventListener("contextmenu", (e) => {
+		e.preventDefault()
+
+		currentSelectedRow = e.target.closest("div.content-recent-size");
+
+		console.log(currentSelectedRow)
+
+		const menu = document.getElementById("recent-context-menu")
+
+		menu.style.left = `${e.clientX}px`;
+		menu.style.top = `${e.clientY}px`;
+
+		menu.showPopover()
+	})
+
 
 	return t
 }
@@ -32,7 +49,20 @@ const createContent = (options) => {
 		</div>
 
 		<div class="content-recent-opened" id="content-recent-opened"></div>
+
+		<div id="recent-context-menu" class="table-context-menu" popover="auto">
+			<button class="table-context-menu-button" id="recent-delete-button">
+				<div>🗑️</div>
+				<div>Remove</div>
+			</button>
+		</div>
 	`)
+
+	t.getElementById("recent-delete-button").addEventListener("click", () => {
+		document.getElementById("recent-context-menu").hidePopover();
+		currentSelectedRow.remove()
+		window.electron.resetOpenedAt(currentSelectedRow.dataset.documentId)
+	})
 
 	t.getElementById("open-document").addEventListener("click", () => {
 		window.electron.getDocument((filepath) => {

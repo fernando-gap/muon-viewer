@@ -147,6 +147,7 @@ const createContent = (options) => {
 					id="content-highlight-input"
 					class="content-search-input" 
 					placeholder="🔍 Search highlights..."
+					spellcheck="off"
 				/>
 				
 				<div style="flex-grow: 1">
@@ -160,7 +161,7 @@ const createContent = (options) => {
 						</button>
 						<div id="highlight-search-dropdown" popover="auto">
 							<div class="dropdown-content dropdown-scroll" id="dropdown-content">
-								<input type="search" placeholder="Find document..." id="find-document">
+								<input type="search" placeholder="Find document..." id="find-document" spellcheck="off">
 								<button id="all-documents">
 									<span>✔️</span>
 									<span>All documents</span>
@@ -211,6 +212,12 @@ const createContent = (options) => {
 			</button>
 		</div>
 	`)
+
+
+	t.getElementById("annotation-open-button").addEventListener("click", () => {
+		window.electron.openAtAnnotation(currentSelectedRow.dataset.annotationId)
+		document.getElementById("highlight-context-menu").hidePopover();
+	})
 
 	t.getElementById("annotation-edit-comment").addEventListener("click", () => {
 		const comment = currentSelectedRow.querySelector("p[data-comment]")
@@ -421,6 +428,40 @@ const createContent = (options) => {
 		}
 
 	})
+
+	window.electron.onMetadata((event, metadata) => {
+		if (event === "main-new-annotation") {
+			const dropdownParent = document.getElementById("highlight-dropdown-id")
+			const tableParent = document.getElementById("highlight-search-tbody")
+
+			const annotationRow = createAnnotationRow(metadata)
+			tableParent.prepend(annotationRow)
+
+			if(dropdownParent.querySelector(`button[data-document-id="${metadata.hash}"]`) === null) return;
+
+			const dropdownRow = createDropdownRow(metadata)
+			dropdownParent.append(dropdownRow)
+
+		} else if (event === "main-update-annotation") {
+			const tableParent = document.getElementById("highlight-search-tbody")
+
+			const annotation = tableParent.querySelector(`[data-annotation-id="${metadata.id}"]`)
+			if (annotation === null) return;
+
+			const c = annotation.querySelector("[data-comment]")
+			c.textContent = metadata.annotation.popup.contents || "—"
+		}
+
+		updateShowMoreLess(options)
+	})
+}
+
+const updateShowMoreLess = (options) => {
+	const showButton = options.contentEl.querySelectorAll(".showmoreless")
+	for (const button of showButton) {
+		const text = button.previousElementSibling
+		button.hidden = text.scrollHeight <= text.clientHeight;
+	}
 }
 
 export function createHighlightSearch(options) {

@@ -121,11 +121,16 @@ ipcMain.on('tabview-height', (event, height) => {
 ipcMain.handle("pdfjs-save-annotation", (event, annotation) => {
 	const metadata = tabManager.getTabMetadata(event.sender)
 	const saved = annotationStorage.save(annotation, metadata)
+
+	saved.annotation = annotation
+	tabManager.sendHome("main-new-annotation", { ...metadata, ...saved})
+
 	return saved.id
 })
 
 ipcMain.on("pdfjs-update-annotation", (event, id, annotation) => {
 	annotationStorage.update(id, annotation)
+	tabManager.sendHome("main-update-annotation", { id, annotation })
 })
 
 ipcMain.handle("pdfjs-get-page-annotations", (event, pageIndex) => {
@@ -165,6 +170,19 @@ ipcMain.on('home-edit-title', async (event, hash, title) => {
 	})
 })
 
+ipcMain.on('home-reset-opened-at', async (event, hash) => {
+	metadataManager.updateMetadata({
+		where: {
+			key: "hash",
+			value: hash,
+		},
+		values: {
+			opened_at: null
+		}
+	})
+})
+
+
 ipcMain.handle('home-delete-annotation', async (event, id) => {
 
 	const { response } = await dialog.showMessageBox(tabManager._window, {
@@ -185,7 +203,8 @@ ipcMain.handle('home-delete-annotation', async (event, id) => {
 
 
 ipcMain.on('home-edit-annotation-comment', async (event, id, comment) => {
-	const annotation = annotationStorage.get(id)
+	const annotation = annotationStorage.get(id).annotation
+
 	const left = annotation.rect[2] + 1;
 	const top = annotation.rect[3];
 
@@ -202,7 +221,10 @@ ipcMain.on('home-edit-annotation-comment', async (event, id, comment) => {
 
 
 
-ipcMain.on('home-create-tab', async (event, metadata) => {
+ipcMain.on('home-create-tab', async (event, metadata, hash) => {
+
+	metadata ??= { hash } 
+
 	metadata = metadataManager.updateMetadata({
 		where: {
 			key: "hash",
@@ -220,6 +242,26 @@ ipcMain.on('home-create-tab', async (event, metadata) => {
 	metadata.settings = await settingsManager.getSettings();
 
 	const key = await tabManager.createTab(metadata)
+	tabManager.selectTab(key)
+	if (metadata.preview) {
+		tabManager.sendHome("main-document-opened", metadata)
+	}
+})
+
+ipcMain.on('home-open-at-annotation', async (event, id) => {
+
+	const annotation = annotationStorage.get(id, { include: ["annotation", "hash"]})
+	const metadata = metadataManager.getMetadata(annotation.hash)
+
+	// clears preview so status code 431 is not returned in pdf.js
+	const metadataClone = (({ preview, ...rest }) => rest)(metadata)
+
+	metadata.annotation = annotation.annotation
+	metadata.data = Buffer.from(JSON.stringify(metadataClone), 'utf-8').toString('base64url')
+	metadata.settings = await settingsManager.getSettings();
+
+	const key = await tabManager.createTab(metadata)
+
 	tabManager.selectTab(key)
 	if (metadata.preview) {
 		tabManager.sendHome("main-document-opened", metadata)

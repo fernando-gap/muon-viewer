@@ -125,6 +125,8 @@ function selectSidebar(options) {
 }
 
 function formatDate(date) {
+	if (!date) return;
+
 	const docDate = new Date(date);
 	const current = new Date();
 

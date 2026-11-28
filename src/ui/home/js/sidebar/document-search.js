@@ -52,6 +52,7 @@ const createContent = (options) => {
 					id="content-search-input" 
 					class="content-search-input"
 					placeholder="🔍 Search PDFs..."
+					spellcheck="off"
 				/>
 				</div>
 			</div>
@@ -97,7 +98,8 @@ const createContent = (options) => {
 	`)
 
 	t.getElementById("document-open-button").addEventListener("click", () => {
-
+		window.electron.createAndSelectTab(null, currentSelectedRow.dataset.documentId)
+		document.getElementById("pdf-context-menu").hidePopover();
 	})
 
 	t.getElementById("document-edit-title").addEventListener("click", () => {
@@ -241,9 +243,16 @@ export function createDocumentSearch(options) {
 	window.electron.onMetadata((event, metadata) => {
 		if (event === "main-document-opened") {
 			const openedAt = document.querySelector(`#pdf-search-tbody [data-document-id="${metadata.hash}"] > :nth-child(3)`)
+			if (openedAt !== null) {
+				openedAt.dataset.openedAt = metadata.openedAt
+				openedAt.textContent = formatDate(metadata.opened_at)
+			} else {
+				const tbody = document.getElementById("pdf-search-tbody");
+				const totalDocuments = document.getElementById("total-documents")
 
-			openedAt.dataset.openedAt = metadata.openedAt
-			openedAt.textContent = formatDate(metadata.opened_at)
+				totalDocuments.textContent = Number(totalDocuments.textContent.trim()) + 1
+				tbody.prepend(createRow(metadata))
+			}
 		}
 	})
 

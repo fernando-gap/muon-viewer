@@ -34,6 +34,13 @@ export class MetadataManager {
 		return this._db.prepare("SELECT * FROM metadata").all()
 	}
 
+	delete(hash) {
+		return this._db.prepare(`
+			DELETE FROM metadata
+			WHERE hash = :hash
+		`).run({ hash: hash })
+	}
+
 	getRecentlyOpened() {
 		return this._db.prepare(`
 			SELECT * FROM metadata

@@ -45,10 +45,29 @@ export class AnnotationStorage {
 		})
 	}
 
+	get(id) {
+		const annotation = this._db.prepare(`
+			SELECT annotation FROM annotation a
+			WHERE id = :id
+		`).get({ id })
+
+
+		return JSON.parse(annotation.annotation)
+	}
+
+
 	listAnnotations() {
 		return this._db.prepare(`
 			SELECT * FROM annotation a
 			JOIN metadata m ON a.hash = m.hash
 		`).all().map(row => ({ ...row, annotation: JSON.parse(row.annotation)}))
+	}
+
+
+	delete(id) {
+		this._db.prepare(`
+			DELETE FROM annotation
+			WHERE id = :id
+		`).run({ id: id })
 	}
 }

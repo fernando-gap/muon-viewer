@@ -3,12 +3,16 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('electron', {
 	createAndSelectTab: (metadata) => ipcRenderer.send('home-create-tab', metadata),
 	saveSettings: (key, settings) => ipcRenderer.send("home-save-settings", key, settings),
-	getDirectory: (callback) => ipcRenderer.invoke("home-get-directory").then(callback),
-	getSettings: (callback) => ipcRenderer.invoke("home-get-settings").then(callback),
-	getDocument: (callback) => ipcRenderer.invoke("home-get-document").then(callback),
-	saveDocument: (filepath, callback) => ipcRenderer.invoke("home-save-document", filepath).then(callback),
+	getDirectory: (cb) => ipcRenderer.invoke("home-get-directory").then(cb),
+	getSettings: (cb) => ipcRenderer.invoke("home-get-settings").then(cb),
+	getDocument: (cb) => ipcRenderer.invoke("home-get-document").then(cb),
+	saveDocument: (filepath, cb) => ipcRenderer.invoke("home-save-document", filepath).then(cb),
 	onMetadata: (cb) => ipcRenderer.on("main-metadata", (_, event, metadata) => cb(event, metadata)),
-	IamReady: () => ipcRenderer.send("home-is-ready"),
+	IamReady: () => ipcRenderer.send("home-is-ready"), // TODO: check what this weird function does
 	getAllMetadata: (cb) => ipcRenderer.invoke("home-get-all-metadata").then(cb),
 	getAllAnnotations: (cb) => ipcRenderer.invoke("home-get-all-annotations").then(cb),
+	editTitle: (hash, title) => ipcRenderer.send("home-edit-title", hash, title),
+	deleteDocument: (hash, cb) => ipcRenderer.invoke("home-delete-document", hash).then(cb),
+	editAnnotationComment: (id, comment) => ipcRenderer.send("home-edit-annotation-comment", id, comment),
+	deleteAnnotation: (id, cb) => ipcRenderer.invoke("home-delete-annotation", id).then(cb)
 })

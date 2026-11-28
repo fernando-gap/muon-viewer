@@ -62,7 +62,7 @@ app.whenReady().then(async () => {
 
 			db.exec(`
 				CREATE TABLE IF NOT EXISTS metadata (
-					hash  PRIMARY KEY,
+					hash TEXT PRIMARY KEY,
 					title TEXT NOT NULL,
 					url TEXT NOT NULL,
 					provider TEXT NOT NULL,
@@ -77,7 +77,7 @@ app.whenReady().then(async () => {
 
 				CREATE TABLE IF NOT EXISTS annotation (
 					id INTEGER PRIMARY KEY,
-					hash REFERENCES metadata(hash),
+					hash TEXT REFERENCES metadata(hash) ON DELETE CASCADE,
 					storage TEXT NOT NULL,
 					type INTEGER,
 					page INTEGER,
@@ -131,6 +131,73 @@ ipcMain.on("pdfjs-update-annotation", (event, id, annotation) => {
 ipcMain.handle("pdfjs-get-page-annotations", (event, pageIndex) => {
 	const metadata = tabManager.getTabMetadata(event.sender)
 	return annotationStorage.getPage(metadata.hash, pageIndex)
+})
+
+ipcMain.handle('home-delete-document', async (event, hash) => {
+
+	const { response } = await dialog.showMessageBox(tabManager._window, {
+		type: 'question',
+		title: 'Delete Muon Document',
+		message: 'Are you sure you want to delete this document?',
+		detail: 'Muon entry only will be removed.',
+		buttons: ['Cancel', 'Delete'],
+		defaultId: 0,
+		cancelId: 0
+	});
+
+	if (response === 1) {
+		metadataManager.delete(hash)
+	}
+
+	return !!response
+})
+
+
+ipcMain.on('home-edit-title', async (event, hash, title) => {
+	metadataManager.updateMetadata({
+		where: {
+			key: "hash",
+			value: hash,
+		},
+		values: {
+			title: title
+		}
+	})
+})
+
+ipcMain.handle('home-delete-annotation', async (event, id) => {
+
+	const { response } = await dialog.showMessageBox(tabManager._window, {
+		type: 'question',
+		title: 'Delete Muon Annotation',
+		message: 'Are you sure you want to delete this annotation?',
+		buttons: ['Cancel', 'Delete'],
+		defaultId: 0,
+		cancelId: 0
+	});
+
+	if (response === 1) {
+		annotationStorage.delete(id)
+	}
+
+	return !!response
+})
+
+
+ipcMain.on('home-edit-annotation-comment', async (event, id, comment) => {
+	const annotation = annotationStorage.get(id)
+	const left = annotation.rect[2] + 1;
+	const top = annotation.rect[3];
+
+	annotation.popup ??= {
+	  contents: "",
+	  deleted: false,
+	  rect: [left, top - 100, left + 180, top],
+	};
+
+	annotation.popup.contents = comment;
+	annotation.popup.deleted = false;
+	annotationStorage.update(id, annotation)
 })
 
 

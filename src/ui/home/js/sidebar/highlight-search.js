@@ -1,5 +1,7 @@
 import { createTemplate, addMenu, formatDate } from '../utils.js'
 
+let currentSelectedRow = null;
+
 const onDropdownClick = (e) => {
 	const buttons = document.querySelectorAll("#dropdown-content button")
 	const buttonLabel = document.getElementById("document-selected-label")
@@ -73,10 +75,11 @@ const createDropdownRow = (metadata) => {
 
 const createAnnotationRow = (metadata) => {
 
+
 	const comment = metadata.annotation.popup ? metadata.annotation.popup.contents : "—";
 
 	const t = createTemplate(`
-		<tr data-document-id="${metadata.hash}">
+		<tr data-document-id="${metadata.hash}" data-annotation-id="${metadata.id}">
 			<td>
 				<p class="content-highlight-column highlight-wrap" data-annotation>
 					${metadata.annotation.text}
@@ -109,6 +112,8 @@ const createAnnotationRow = (metadata) => {
 	t.firstElementChild.addEventListener("contextmenu", (e) => {
 		e.preventDefault()
 
+		currentSelectedRow = e.target.closest("tr")
+
 		const menu = document.getElementById("highlight-context-menu")
 
 		menu.style.left = `${e.clientX}px`;
@@ -116,6 +121,18 @@ const createAnnotationRow = (metadata) => {
 
 		menu.showPopover()
 	})
+
+	t.querySelector("p[data-comment]").addEventListener("keydown", (e) => {
+		if (e.key === "Enter") {
+			e.target.blur();
+		}
+	})
+
+	t.querySelector("p[data-comment]").addEventListener("blur", (e) => {
+		e.target.contentEditable = false;
+		window.electron.editAnnotationComment(currentSelectedRow.dataset.annotationId, e.target.textContent)
+	})
+
 
 	return t
 }
@@ -180,22 +197,40 @@ const createContent = (options) => {
 			</div>
 		</div>
 		<div id="highlight-context-menu" class="table-context-menu" popover="auto">
-			<button class="table-context-menu-button">
+			<button class="table-context-menu-button" id="annotation-open-button">
 				<div>👆</div>
 				<div>Show in PDF</div>
 			</button>
-			<button class="table-context-menu-button">
+			<button class="table-context-menu-button" id="annotation-edit-comment">
 				<div>✏️</div>
 				<div>Edit comment</div></button>
 			<div class="table-context-menu-line"></div>
-			<button class="table-context-menu-delete">
+			<button class="table-context-menu-delete" id="annotation-delete">
 				<div>🗑️</div>
 				<div>Delete</div>
 			</button>
 		</div>
 	`)
 
+	t.getElementById("annotation-edit-comment").addEventListener("click", () => {
+		const comment = currentSelectedRow.querySelector("p[data-comment]")
+		comment.contentEditable = "plaintext-only";
+		comment.spellcheck = false;
+		comment.focus();
 
+		document.getElementById("highlight-context-menu").hidePopover();
+	})
+
+	t.getElementById("annotation-delete").addEventListener("click", (e) => {
+		document.getElementById("highlight-context-menu").hidePopover();
+
+		window.electron.deleteAnnotation(currentSelectedRow.dataset.annotationId, (deleted) => {
+			if (deleted) {
+				currentSelectedRow.remove()
+			}
+		})
+
+	})
 
 
 	let swap = {

@@ -1,5 +1,7 @@
 import { createTemplate, addMenu, formatDate } from '../utils.js'
 
+let currentSelectedRow = null;
+
 const createRow = (metadata) => {
 	const t = createTemplate(`
 		<tr data-document-id=${metadata.hash}>
@@ -15,6 +17,8 @@ const createRow = (metadata) => {
 	t.firstElementChild.addEventListener("contextmenu", (e) => {
 		e.preventDefault()
 
+		currentSelectedRow = e.target.closest("tr");
+
 		const menu = document.getElementById("pdf-context-menu")
 
 		menu.style.left = `${e.clientX}px`;
@@ -22,6 +26,18 @@ const createRow = (metadata) => {
 
 		menu.showPopover()
 	})
+
+	t.querySelector("span.content-search-title").addEventListener("keydown", (e) => {
+		if (e.key === "Enter") {
+			e.target.blur();
+		}
+	})
+
+	t.querySelector("span.content-search-title").addEventListener("blur", (e) => {
+		e.target.contentEditable = false;
+		window.electron.editTitle(currentSelectedRow.dataset.documentId, e.target.textContent)
+	})
+
 
 	return t
 }
@@ -65,21 +81,45 @@ const createContent = (options) => {
 			</div>
 		</div>
 		<div id="pdf-context-menu" class="table-context-menu" popover="auto">
-			<button class="table-context-menu-button">
+			<button class="table-context-menu-button" id="document-open-button">
 				<div>👆</div>
 				<div>Open PDF</div>
 			</button>
-			<button class="table-context-menu-button">
+			<button class="table-context-menu-button" id="document-edit-title">
 				<div>✏️</div>
 				<div>Edit title</div></button>
 			<div class="table-context-menu-line"></div>
-			<button class="table-context-menu-delete">
+			<button class="table-context-menu-delete" id="document-delete-pdf">
 				<div>🗑️</div>
 				<div>Delete</div>
 			</button>
 		</div>
 	`)
 
+	t.getElementById("document-open-button").addEventListener("click", () => {
+
+	})
+
+	t.getElementById("document-edit-title").addEventListener("click", () => {
+		const title = currentSelectedRow.querySelector("span.content-search-title")
+		title.contentEditable = "plaintext-only";
+		title.spellcheck = false;
+		title.focus();
+
+		document.getElementById("pdf-context-menu").hidePopover();
+
+	})
+
+	t.getElementById("document-delete-pdf").addEventListener("click", (e) => {
+		document.getElementById("pdf-context-menu").hidePopover();
+
+		window.electron.deleteDocument(currentSelectedRow.dataset.documentId, (deleted) => {
+			if (deleted) {
+				currentSelectedRow.remove()
+			}
+		})
+
+	})
 
 	let swap = {
 		lastOpened: false,

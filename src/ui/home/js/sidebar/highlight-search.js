@@ -93,7 +93,7 @@ const createAnnotationRow = (metadata) => {
 			<td>
 				<p class="content-highlight-column" data-title>${metadata.title}</p>
 				<div class="content-highlight-date" data-updated-at="${metadata.updated_at}">
-					Page ${metadata.annotation.pageIndex} · ${formatDate(metadata.updated_at)}
+					Page ${metadata.annotation.pageIndex + 1} · ${formatDate(metadata.updated_at)}
 				</div>
 			</td>
 		</tr>

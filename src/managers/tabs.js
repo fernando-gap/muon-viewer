@@ -26,7 +26,7 @@ export class TabManager {
 		
 		this._currentTab = home
 
-		this._window.on("resize", () => this._forceResize())
+		this._window.contentView.on("bounds-changed", () => this._forceResize())
 	}
 
 	set height(value) {

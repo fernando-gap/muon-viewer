@@ -377,6 +377,7 @@ const createContent = (options) => {
 			const columns = row.querySelectorAll("p")
 
 			for (const text of columns) {
+				text.textContent = text.textContent
 
 				const original = text.textContent.trim()
 				const textContent = text.textContent.trim().toLowerCase()
@@ -450,6 +451,15 @@ const createContent = (options) => {
 
 			const c = annotation.querySelector("[data-comment]")
 			c.textContent = metadata.annotation.popup.contents || "—"
+		} else if (event === "main-delete-comment") {
+			const tableParent = document.getElementById("highlight-search-tbody")
+
+			const annotation = tableParent.querySelector(`[data-annotation-id="${metadata.id}"]`)
+			if (annotation === null) return;
+
+			const c = annotation.querySelector("[data-comment]")
+			c.textContent = "—"
+
 		}
 
 		updateShowMoreLess(options)

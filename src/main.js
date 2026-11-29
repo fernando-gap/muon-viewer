@@ -201,6 +201,20 @@ ipcMain.handle('home-delete-annotation', async (event, id) => {
 	return !!response
 })
 
+ipcMain.on('pdfjs-delete-annotation', (event, id) => {
+	annotationStorage.delete(id)
+})
+
+ipcMain.on('pdfjs-delete-comment', (event, id) => {
+	const annotation = annotationStorage.get(id).annotation
+
+	delete annotation.popup 
+
+	annotationStorage.update(id, annotation)
+
+	tabManager.sendHome("main-delete-comment", { id })
+})
+
 
 ipcMain.on('home-edit-annotation-comment', async (event, id, comment) => {
 	const annotation = annotationStorage.get(id).annotation

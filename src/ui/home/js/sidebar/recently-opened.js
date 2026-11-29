@@ -87,7 +87,6 @@ const createContent = (options) => {
 export function createRecentlyOpen(options) {
 
 	window.electron.onMetadata((event, metadata) => {
-		console.log(metadata)
 		if (event === "main-document-opened") {
 			const parent = document.getElementById("content-recent-opened")	
 			const recent = document.getElementById("recent-" + metadata.hash)

@@ -1,0 +1,15 @@
+version: 2
+
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "cron"
+      cronjob: "0 9 * * mon%2"
+      timezone: "America/Sao_Paulo"
+
+  - package-ecosystem: "github-actions"
+    schedule:
+      interval: "cron"
+      cronjob: "0 9 * * mon%2"
+      timezone: "America/Sao_Paulo"

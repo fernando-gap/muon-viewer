@@ -23,6 +23,15 @@ module.exports = {
       name: '@electron-forge/maker-rpm',
       config: {},
     },
+	{
+	  name: '@reforged/maker-appimage',
+	  platforms: ['linux'],
+	  config: {
+		options: {
+		  categories: ['Office'],
+		},
+	  },
+	},
   ],
   plugins: [
     {

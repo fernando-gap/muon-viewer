@@ -57,6 +57,8 @@ function selectTab(key) {
 	const tab = document.getElementById(key)
 	const selected = document.querySelectorAll(".tab-selected")
 
+	if (tab === null) return;
+
 	for (const current of selected) {
 		current.classList.remove("tab-selected")
 	}
@@ -73,8 +75,6 @@ function focusTab(key) {
 window.addEventListener("DOMContentLoaded", () => {
 
 	createTab("home", "Home");
-	createTab("home-1", "Home 1");
-	createTab("home-2", "Home 2");
 	selectTab("home")
 
 	const header = document.getElementById("header");
@@ -89,6 +89,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 		const { left, width } = target.getBoundingClientRect();
+		const oldX = dragged.getBoundingClientRect().left;
+
 		const moveLeft = e.clientX < left + width / 2;
 
 		if (moveLeft) {
@@ -96,6 +98,19 @@ window.addEventListener("DOMContentLoaded", () => {
 		} else {
 			target.after(dragged)
 		}
+
+		const newX = dragged.getBoundingClientRect().left;
+
+		dragged.animate(
+		  [
+			{ transform: `translateX(${oldX - newX}px)` },
+			{ transform: "translateX(0)" },
+		  ],
+		  {
+			duration: 160,
+			easing: "ease-out",
+		  }
+		);
 
 	})
 

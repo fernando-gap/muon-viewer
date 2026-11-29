@@ -63,11 +63,13 @@ export class TabManager {
 			y: this._height
 		})
 
-		this._tabView.setBounds({
-			width, x: 0,
-			height: this._height,
-			y: 0
-		})
+		if (this._height > 0) {
+			this._tabView.setBounds({
+				width, x: 0,
+				height: this._height,
+				y: 0
+			})
+		}
 
 		if (process.platform === "win32") {
 			this._window.setTitleBarOverlay({

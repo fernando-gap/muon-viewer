@@ -34,7 +34,7 @@ function createTab(key, title) {
 	tabChild.append(tabInner)
 	tabHeader.append(tabChild, dragSpace)
 
-	tabTitle.addEventListener("click", (_) => focusTab(key))
+	tabChild.addEventListener("click", (_) => focusTab(key))
 	tabClose.addEventListener("click", (_) => closeTab(key))
 
 }

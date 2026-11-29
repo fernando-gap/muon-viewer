@@ -9,6 +9,7 @@ updates:
       timezone: "America/Sao_Paulo"
 
   - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
       interval: "cron"
       cronjob: "0 9 * * mon%2"

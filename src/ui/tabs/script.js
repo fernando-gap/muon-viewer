@@ -8,15 +8,16 @@ function createTab(key, title) {
 	const tabTitle = document.createElement("div")
 	const tabClose = document.createElement("div")
 
-	const closeSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+	const svgClose = document.createElementNS("http://www.w3.org/2000/svg", "svg")
 	const svgPath = document.createElementNS("http://www.w3.org/2000/svg", "path")
 
 	tabChild.id = key
+	tabChild.draggable = true
 	tabTitle.textContent = title
 
-	closeSvg.setAttribute("viewBox", "0 0 16 16");
-	closeSvg.setAttribute("width", "12");
-	closeSvg.setAttribute("height", "12");
+	svgClose.setAttribute("viewBox", "0 0 16 16");
+	svgClose.setAttribute("width", "12");
+	svgClose.setAttribute("height", "12");
 
 	svgPath.setAttribute("d", "M3 3L13 13M13 3L3 13");
 	svgPath.setAttribute("fill", "none");
@@ -28,14 +29,22 @@ function createTab(key, title) {
 	tabTitle.classList.add("tab-title")
 	tabClose.classList.add("tab-close")
 
-	closeSvg.append(svgPath)
-	tabClose.append(closeSvg)
+	svgClose.append(svgPath)
+	tabClose.append(svgClose)
 	tabInner.append(tabTitle, tabClose)
 	tabChild.append(tabInner)
 	tabHeader.append(tabChild, dragSpace)
 
 	tabChild.addEventListener("click", (_) => focusTab(key))
 	tabClose.addEventListener("click", (_) => closeTab(key))
+
+	tabChild.addEventListener("dragstart", (e) => {
+		e.dataTransfer.setData("text/plain", tabChild.id)
+	})
+
+	tabChild.addEventListener("dragend", (e) => {
+
+	})
 
 }
 
@@ -64,7 +73,31 @@ function focusTab(key) {
 window.addEventListener("DOMContentLoaded", () => {
 
 	createTab("home", "Home");
+	createTab("home-1", "Home 1");
+	createTab("home-2", "Home 2");
 	selectTab("home")
+
+	const header = document.getElementById("header");
+
+	header.addEventListener("dragover", (e) => {
+		e.preventDefault()
+	})
+
+	header.addEventListener("drop", (e) => {
+		const dragged = document.getElementById(e.dataTransfer.getData("text/plain"))
+		const target = e.target.closest("div.tab-child")
+
+
+		const { left, width } = target.getBoundingClientRect();
+		const moveLeft = e.clientX < left + width / 2;
+
+		if (moveLeft) {
+			target.before(dragged)
+		} else {
+			target.after(dragged)
+		}
+
+	})
 
 	window.electron.onCreateTab((metadata) => {
 		createTab(metadata.tabKey, metadata.title)

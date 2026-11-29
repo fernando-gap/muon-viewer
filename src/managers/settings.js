@@ -20,6 +20,7 @@ export class SettingsManager {
 		}
 
 		this.settings = settings;
+		await this.saveSettings()
 
 		return settings
 	}

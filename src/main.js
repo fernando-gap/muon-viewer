@@ -40,7 +40,9 @@ app.whenReady().then(async () => {
 		onReady: () => {
 			console.log("create window")
 
-			const win = new BaseWindow({ frame: false });
+			const win = new BaseWindow({ frame: true });
+
+			win.removeMenu()
 
 			console.log("create tabs view")
 
@@ -117,6 +119,7 @@ app.on('window-all-close', () => {
 ipcMain.on('tabview-height', (event, height) => {
 	if (tabManager !== null) {
 		tabManager.height = height;
+		tabManager._forceResize()
 	}
 })
 

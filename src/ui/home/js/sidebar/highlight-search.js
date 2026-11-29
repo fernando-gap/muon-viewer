@@ -438,7 +438,7 @@ const createContent = (options) => {
 			const annotationRow = createAnnotationRow(metadata)
 			tableParent.prepend(annotationRow)
 
-			if(dropdownParent.querySelector(`button[data-document-id="${metadata.hash}"]`) === null) return;
+			if(dropdownParent.querySelector(`button[data-document-id="${metadata.hash}"]`) !== null) return;
 
 			const dropdownRow = createDropdownRow(metadata)
 			dropdownParent.append(dropdownRow)

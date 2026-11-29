@@ -1,4 +1,4 @@
-import { app, BaseWindow, WebContentsView, screen, ipcMain, dialog } from 'electron'
+import { app, BaseWindow, WebContentsView, screen, ipcMain, dialog, nativeTheme } from 'electron'
 
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -10,6 +10,7 @@ import { MetadataManager } from './managers/metadata.js'
 import { TabManager } from './managers/tabs.js'
 
 app.setName("Muon")
+nativeTheme.themeSource = "dark"
 
 
 var tabManager = null;

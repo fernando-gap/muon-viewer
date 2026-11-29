@@ -62,6 +62,10 @@ export class TabManager {
 			height: Math.max(0, height - this._height),
 			y: this._height
 		})
+
+		this._window.setTitleBarOverlay({
+			height: Math.round(this._height)
+		})
 	}
 
 	#setTab(key)  {

@@ -1,6 +1,7 @@
 
 function createTab(key, title) {
 	const tabHeader = document.getElementById("header")
+	const dragSpace = document.getElementById("drag-space")
 
 	const tabChild = document.createElement("div")
 	const tabInner = document.createElement("div")
@@ -31,10 +32,11 @@ function createTab(key, title) {
 	tabClose.append(closeSvg)
 	tabInner.append(tabTitle, tabClose)
 	tabChild.append(tabInner)
-	tabHeader.append(tabChild)
+	tabHeader.append(tabChild, dragSpace)
 
 	tabTitle.addEventListener("click", (_) => focusTab(key))
 	tabClose.addEventListener("click", (_) => closeTab(key))
+
 }
 
 function closeTab(key) {

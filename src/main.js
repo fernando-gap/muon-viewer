@@ -40,7 +40,16 @@ app.whenReady().then(async () => {
 		onReady: () => {
 			console.log("create window")
 
-			const win = new BaseWindow({ frame: true });
+			const overlayConfig = {
+				color: "#00000000",
+				symbolColor: "#909095"
+			}
+
+			const win = new BaseWindow({ 
+				frame: process.platform === "win32",
+				titleBarStyle: "hidden",
+				titleBarOverlay: process.platform === "win32" ? overlayConfig : false
+			 });
 
 			win.removeMenu()
 

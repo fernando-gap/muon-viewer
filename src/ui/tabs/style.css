@@ -13,6 +13,13 @@ html, body {
 	font-family: sans-serif;
 }
 
+.drag-space {
+	flex: 1;
+	align-self: stretch;
+	app-region: drag;
+	user-select: none;
+}
+
 svg {
 	stroke: #f2f2f2;
 }

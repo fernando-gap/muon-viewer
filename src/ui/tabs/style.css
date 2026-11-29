@@ -11,6 +11,7 @@ html, body {
 	margin: 0;
 	color: white;
 	font-family: sans-serif;
+	background-color: #38383D;
 }
 
 .drag-space {
@@ -34,6 +35,13 @@ svg {
 	background-color: #38383D;
 	display: flex;
 	cursor: default;
+	min-width: 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	margin-left: env(titlebar-area-x, 0px);
+	width: env(titlebar-area-width, 100%);
+	box-sizing: border-box;
+	scrollbar-width: none;
 }
 
 .tab-inner {
@@ -44,10 +52,12 @@ svg {
 .tab-child {
 	background-color: #4A4A4F;
 	max-width: 220px;
-	flex-grow: 1;
+	flex: 1 1 0;
 	margin-left: 1px;
 	padding: 4px 0px;
 	cursor: default;
+	min-width: 50px;
+	box-sizing: border-box;
 }
 
 .tab-title {

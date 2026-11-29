@@ -20,7 +20,7 @@ export class TabManager {
 			}
 		});
 
-		home.webContents.loadFile("./ui/home/index.html")
+		home.webContents.loadFile(path.join(import.meta.dirname, "../ui/home/index.html"))
 		window.contentView.addChildView(home)
 		this.tabs.set("home", home)
 		

@@ -44,14 +44,16 @@ app.whenReady().then(async () => {
 
 			console.log("create tabs view")
 
+			console.log("dirname: ", import.meta.dirname)
+
 			const tabs = new WebContentsView({ 
 				webPreferences: { 
-					preload: path.join(import.meta.dirname, './preload/tabs.js')
+					preload: path.join(import.meta.dirname, './preload/tabs.js', )
 				}
 			});
 
 
-			tabs.webContents.loadFile("./ui/tabs/index.html")
+			tabs.webContents.loadFile(path.join(import.meta.dirname, "ui/tabs/index.html"))
 			tabs.setBounds(screen.getPrimaryDisplay().bounds)
 			win.contentView.addChildView(tabs)
 

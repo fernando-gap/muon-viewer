@@ -38,7 +38,7 @@ jobs:
     if: ${{ needs.release_please.outputs.has_created_release == 'true' }}
     permissions:
       contents: write
-    uses: ./.github/workflows/windows-linux.yml
+    uses: ./.github/workflows/windows-build.yml
     with:
       release_tag: ${{ needs.release_please.outputs.tag }}
     secrets: inherit

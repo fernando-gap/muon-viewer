@@ -63,9 +63,11 @@ export class TabManager {
 			y: this._height
 		})
 
-		this._window.setTitleBarOverlay({
-			height: Math.round(this._height)
-		})
+		if (process.platform === "win32") {
+			this._window.setTitleBarOverlay({
+				height: Math.round(this._height)
+			})
+		}
 	}
 
 	#setTab(key)  {

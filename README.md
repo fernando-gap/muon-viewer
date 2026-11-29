@@ -33,11 +33,11 @@ Muon saves highlights and comments in a local SQLite database, separate from the
 | --- | --- |
 | `J` or `↓` | Scroll down |
 | `K` or `↑` | Scroll up |
-| `Shift` + `I` | Switch between custom page colors and the PDF’s original colors |
+| `Shift` + `I` | Invert colors |
 
 ## Run from source
 
-Use Node.js 24 and GitHub SSH access. Muon includes its PDF.js fork as a Git submodule.
+Muon includes its PDF.js fork as a Git submodule.
 
 ```bash
 git clone --recurse-submodules git@github.com:fernando-gap/muon-viewer.git
@@ -49,7 +49,5 @@ npx gulp locale
 cd ../..
 npm start
 ```
-
-On Windows, you can run these commands in Git Bash.
 
 Muon runs on Electron and renders PDFs with a customized version of [Mozilla’s PDF.js](https://github.com/mozilla/pdf.js).

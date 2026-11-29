@@ -35,7 +35,6 @@
   },
   "dependencies": {
     "electron-squirrel-startup": "^1.0.1",
-    "express": "^5.3.0",
-    "pdf.js": "file:src/pdfjs"
+    "express": "^5.3.0"
   }
 }

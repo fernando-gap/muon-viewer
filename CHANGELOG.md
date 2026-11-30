@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/fernando-gap/muon-viewer/compare/v1.0.0...v1.0.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **license:** include pdf.js modifications notice ([a8931ee](https://github.com/fernando-gap/muon-viewer/commit/a8931ee80e67e16a9bafce3ab86d3c54526a5175))
+
 ## 1.0.0 (2026-11-29)
 
 

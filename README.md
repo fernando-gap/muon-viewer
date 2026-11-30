@@ -35,6 +35,34 @@ Muon saves highlights and comments in a local SQLite database, separate from the
 | `K` or `↑` | Scroll up |
 | `Shift` + `I` | Invert colors |
 
+## Roadmap
+
+Planned features in the future. As they are implemented the entries will be
+removed or added.
+
+### Short-term
+
+- [ ] delete all annotations (in preferences)
+- [ ] add highlight button to reset theme colors
+- [ ] add internationalization (portuguese/english)
+
+### Mid-term
+
+- [ ] add driver provider synchronization
+- [ ] add dynamo db as annotation storage
+- [ ] Control interface zoom throughout multiple monitors
+- [ ] Add tags to PDF.js
+- [ ] add stylus drawing stylus annotation (did not work with a wacom stylus)
+- [ ] add context menu to copy text inside pdf.js
+
+### Long-term
+
+- [ ] Yomitan integration (with dictionaries of multiple languages)
+- [ ] Support other rendering backends (for epub, dejavu, ... etc)
+- [ ] load annotations dynamically while scrolling 
+- [ ] make annotation's search depend on what is in the database instead of what is loaded 
+
+
 ## Run from source
 
 Muon includes its PDF.js fork as a Git submodule.

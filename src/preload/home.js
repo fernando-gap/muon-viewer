@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('electron', {
 	createAndSelectTab: (metadata, hash) => ipcRenderer.send('home-create-tab', metadata, hash),
 	saveSettings: (key, settings) => ipcRenderer.send("home-save-settings", key, settings),
+	resetThemeColors: () => ipcRenderer.invoke("home-reset-theme-colors"),
 	getDirectory: (cb) => ipcRenderer.invoke("home-get-directory").then(cb),
 	getSettings: (cb) => ipcRenderer.invoke("home-get-settings").then(cb),
 	getDocument: (cb) => ipcRenderer.invoke("home-get-document").then(cb),

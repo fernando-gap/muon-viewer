@@ -1,33 +1,78 @@
-import fs from 'node:fs/promises'
+import fs from 'node:fs'
 
 export class SettingsManager {
-
 	constructor(path, dir) {
-		this._path = path;
 		this._dir = dir
-		this.settings = null;
+		this._path = path
+		this.settings = this.defaultSettings()
+
+		// Small startup configuration is loaded before providers or views use it.
+		this.loadSettings()
 	}
 
-	async getSettings() {
-		if (this.settings !== null) return this.settings;
-
-		let settings = this.settings;
-
+	loadSettings() {
 		try {
-			settings = JSON.parse(await fs.readFile(this._path, { encoding: 'utf-8' }))
-		} catch(err) {
-			settings = this.defaultSettings();
+			this.settings = JSON.parse(fs.readFileSync(this._path, 'utf8'))
+		} catch (error) {
+			if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error
+
+			this.saveSettings()
+
+			if (error instanceof SyntaxError) {
+				console.warn(new Error(`Invalid settings JSON at ${this._path}; defaults saved.`, { cause: error }))
+			}
+
+			return
 		}
 
-		this.settings = settings;
-		await this.saveSettings()
+		if (this.settings.theme?.page?.darkMode !== undefined) return
 
-		return settings
+		this.migrateTheme()
+		this.saveSettings()
 	}
 
-	async saveSettings() {
-		await fs.mkdir(this._dir, { recursive: true })
-		await fs.writeFile(this._path, JSON.stringify(this.settings))
+	migrateTheme() {
+		const page = this.settings.theme?.page || {}
+		const defaults = this.defaultSettings()
+		const background = page.darkBackground ?? page.background
+		const foreground = page.darkForeground ?? page.foreground
+
+		this.settings.providers = { ...defaults.providers, ...this.settings.providers }
+		this.settings.theme = { ...defaults.theme, ...this.settings.theme }
+		this.settings.theme.highlight = { ...defaults.theme.highlight, ...this.settings.theme.highlight }
+
+		// Legacy forceColors was a default, not an explicit dark-mode choice.
+		this.settings.theme.page = {
+			...defaults.theme.page,
+			...page,
+			darkMode: false,
+			forceColors: false,
+			background: defaults.theme.page.background,
+			foreground: defaults.theme.page.foreground,
+			darkBackground: /^#[0-9a-f]{6}$/i.test(background) ? background : defaults.theme.page.darkBackground,
+			darkForeground: /^#[0-9a-f]{6}$/i.test(foreground) ? foreground : defaults.theme.page.darkForeground
+		}
+	}
+
+	getSettings() {
+		return this.settings
+	}
+
+	saveSettings() {
+		fs.mkdirSync(this._dir, { recursive: true })
+		fs.writeFileSync(this._path, JSON.stringify(this.settings))
+	}
+
+	resetThemeColors() {
+		const defaults = this.defaultSettings().theme
+		const theme = this.settings.theme
+
+		theme.highlight = defaults.highlight
+		theme.page.darkBackground = defaults.page.darkBackground
+		theme.page.darkForeground = defaults.page.darkForeground
+
+		this.saveSettings()
+		return theme
 	}
 
 	defaultSettings() {
@@ -37,9 +82,12 @@ export class SettingsManager {
 			},
 			theme: {
 				page: {
-					background: '#353538',
-					foreground: '#c3c3c6',
-					forceColors: true
+					background: 'Canvas',
+					foreground: 'CanvasText',
+					forceColors: false,
+					darkMode: false,
+					darkBackground: '#353538',
+					darkForeground: '#c3c3c6'
 				},
 				highlight: {
 					yellow: "#FFFF98",

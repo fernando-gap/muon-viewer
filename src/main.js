@@ -29,7 +29,6 @@ app.whenReady().then(async () => {
 	const viewerPreload = path.join(import.meta.dirname, './preload/pdfjs.js');
 
 	settingsManager = new SettingsManager(settingsPath, settingsDir);
-	await settingsManager.getSettings();
 
 	providerManager = new ProviderManager({
 		providerPath: path.join(import.meta.dirname, "providers", "entry.js"),
@@ -268,7 +267,7 @@ ipcMain.on('home-create-tab', async (event, metadata, hash) => {
 	const metadataClone = (({ preview, ...rest }) => rest)(metadata)
 
 	metadata.data = Buffer.from(JSON.stringify(metadataClone), 'utf-8').toString('base64url')
-	metadata.settings = await settingsManager.getSettings();
+	metadata.settings = settingsManager.getSettings();
 
 	const key = await tabManager.createTab(metadata)
 	tabManager.selectTab(key)
@@ -287,7 +286,7 @@ ipcMain.on('home-open-at-annotation', async (event, id) => {
 
 	metadata.annotation = annotation.annotation
 	metadata.data = Buffer.from(JSON.stringify(metadataClone), 'utf-8').toString('base64url')
-	metadata.settings = await settingsManager.getSettings();
+	metadata.settings = settingsManager.getSettings();
 
 	const key = await tabManager.createTab(metadata)
 
@@ -298,16 +297,16 @@ ipcMain.on('home-open-at-annotation', async (event, id) => {
 })
 
 
-ipcMain.on('home-save-settings', async (event, key, settings) => {
+ipcMain.on('home-save-settings', (event, key, settings) => {
 	settingsManager.settings[key] = settings
-	console.log('save', settingsManager.settings)
-	await settingsManager.saveSettings()
+	settingsManager.saveSettings()
 })
 
 
-ipcMain.handle('home-get-settings', async () => { 
-	return settingsManager.getSettings()
-})
+ipcMain.handle('home-reset-theme-colors', () => settingsManager.resetThemeColors())
+
+
+ipcMain.handle('home-get-settings', () => settingsManager.getSettings())
 
 
 ipcMain.handle('home-save-document', async (event, filepath) => {

@@ -42,9 +42,10 @@ removed or added.
 
 ### Short-term
 
-- [ ] delete all annotations (in preferences)
-- [ ] add highlight button to reset theme colors
-- [ ] add internationalization (portuguese/english)
+- [x] add highlight button to reset theme colors
+- [x] add button to enable dark mode (instead defaulting to dark theme)
+- [x] add context menu to copy text inside pdf.js
+- [x] delete all annotations (in preferences)
 
 ### Mid-term
 
@@ -52,11 +53,11 @@ removed or added.
 - [ ] add dynamo db as annotation storage
 - [ ] Control interface zoom throughout multiple monitors
 - [ ] Add tags to PDF.js
-- [ ] add stylus drawing stylus annotation (did not work with a wacom stylus)
-- [ ] add context menu to copy text inside pdf.js
+- [ ] add internationalization (portuguese/english)
 
 ### Long-term
 
+- [ ] add stylus drawing stylus annotation (did not work with a wacom stylus)
 - [ ] Yomitan integration (with dictionaries of multiple languages)
 - [ ] Support other rendering backends (for epub, dejavu, ... etc)
 - [ ] load annotations dynamically while scrolling 

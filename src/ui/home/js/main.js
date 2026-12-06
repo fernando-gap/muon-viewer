@@ -1,4 +1,5 @@
 import { createThemePreferences } from './preferences/theme.js'
+import { createAnnotationPreferences } from './preferences/annotation.js'
 import { createRecentlyOpen } from './sidebar/recently-opened.js'
 import { createDocumentSearch } from './sidebar/document-search.js'
 import { createHighlightSearch } from './sidebar/highlight-search.js'
@@ -47,10 +48,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 		createProviders(preferencesMenu)
 	  
-		addMenu({ 
-			name: "🗄️ Annotation Storage",
-			...preferencesMenu
-		})
+		createAnnotationPreferences(preferencesMenu)
 	  
 		createThemePreferences(preferencesMenu)
 	})

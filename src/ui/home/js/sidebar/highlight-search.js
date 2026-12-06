@@ -431,6 +431,12 @@ const createContent = (options) => {
 	})
 
 	window.electron.onMetadata((event, metadata) => {
+		if (event === "main-delete-all-annotations") {
+			document.getElementById("highlight-search-tbody").replaceChildren()
+			document.getElementById("highlight-dropdown-id").replaceChildren()
+			document.getElementById("all-documents").click()
+			return
+		}
 		if (event === "main-new-annotation") {
 			const dropdownParent = document.getElementById("highlight-dropdown-id")
 			const tableParent = document.getElementById("highlight-search-tbody")

@@ -197,6 +197,34 @@ ipcMain.on('home-reset-opened-at', async (event, hash) => {
 })
 
 
+let deletingAllAnnotations = false
+
+ipcMain.handle('home-delete-all-annotations', async () => {
+	if (deletingAllAnnotations) return { status: 'pending' }
+	deletingAllAnnotations = true
+	try {
+		const { response } = await dialog.showMessageBox(tabManager._window, {
+			type: 'warning',
+			title: 'Delete all annotations',
+			message: "Delete Muon's stored annotations across all documents?",
+			detail: 'This cannot be undone. PDF files and embedded PDF annotations are not modified.',
+			buttons: ['Cancel', 'Delete all annotations'],
+			defaultId: 0,
+			cancelId: 0
+		})
+		if (response !== 1) return { status: 'cancelled' }
+
+		annotationStorage.deleteAll()
+		tabManager.sendHome('main-delete-all-annotations')
+		return { status: 'deleted' }
+	} catch (error) {
+		console.error('Failed to delete all stored annotations:', error)
+		throw error
+	} finally {
+		deletingAllAnnotations = false
+	}
+})
+
 ipcMain.handle('home-delete-annotation', async (event, id) => {
 
 	const { response } = await dialog.showMessageBox(tabManager._window, {
@@ -220,7 +248,9 @@ ipcMain.on('pdfjs-delete-annotation', (event, id) => {
 })
 
 ipcMain.on('pdfjs-delete-comment', (event, id) => {
-	const annotation = annotationStorage.get(id).annotation
+	const stored = annotationStorage.get(id)
+	if (stored === undefined) return
+	const annotation = stored.annotation
 
 	delete annotation.popup 
 
@@ -231,7 +261,9 @@ ipcMain.on('pdfjs-delete-comment', (event, id) => {
 
 
 ipcMain.on('home-edit-annotation-comment', async (event, id, comment) => {
-	const annotation = annotationStorage.get(id).annotation
+	const stored = annotationStorage.get(id)
+	if (stored === undefined) return
+	const annotation = stored.annotation
 
 	const left = annotation.rect[2] + 1;
 	const top = annotation.rect[3];
@@ -279,6 +311,8 @@ ipcMain.on('home-create-tab', async (event, metadata, hash) => {
 ipcMain.on('home-open-at-annotation', async (event, id) => {
 
 	const annotation = annotationStorage.get(id, { include: ["annotation", "hash"]})
+	if (annotation === undefined) return
+
 	const metadata = metadataManager.getMetadata(annotation.hash)
 
 	// clears preview so status code 431 is not returned in pdf.js

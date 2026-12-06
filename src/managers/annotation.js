@@ -3,16 +3,19 @@ import { MetadataManager } from './metadata.js'
 export class AnnotationStorage {
 	constructor(db) {
 		this._db = db
+		// Open viewers retain IDs until app exit, even after the table is emptied.
+		this._nextId = db.prepare('SELECT COALESCE(MAX(id), 0) + 1 AS id FROM annotation').get().id
 	}
 
 	save(annotation, metadata)  {
 		const prepare = this._db.prepare(`
-			INSERT INTO annotation (hash, storage, type, page, annotation)
-			VALUES (:hash, :storage, :type, :page, :annotation)
+			INSERT INTO annotation (id, hash, storage, type, page, annotation)
+			VALUES (:id, :hash, :storage, :type, :page, :annotation)
 			RETURNING *;
 		`)
 
 		return prepare.get({
+			id: this._nextId++,
 			hash: metadata.hash,
 			storage: "local",
 			type: annotation.annotationType,
@@ -52,6 +55,8 @@ export class AnnotationStorage {
 			WHERE id = :id
 		`).get({ id })
 
+		if (annotation === undefined) return undefined
+
 		if (annotation.annotation !== undefined)
 			annotation.annotation = JSON.parse(annotation.annotation)
 
@@ -66,6 +71,10 @@ export class AnnotationStorage {
 		`).all().map(row => ({ ...row, annotation: JSON.parse(row.annotation)}))
 	}
 
+
+	deleteAll() {
+		this._db.prepare('DELETE FROM annotation').run()
+	}
 
 	delete(id) {
 		this._db.prepare(`

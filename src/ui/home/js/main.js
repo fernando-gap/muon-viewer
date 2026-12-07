@@ -3,6 +3,7 @@ import { createTagActions } from './tags.js'
 import { createThemePreferences } from './preferences/theme.js'
 import { createAnnotationPreferences } from './preferences/annotation.js'
 import { createLanguagePreferences } from './preferences/language.js'
+import { createConverterPreferences } from './preferences/converters.js'
 import { createRecentlyOpen } from './sidebar/recently-opened.js'
 import { createDocumentSearch } from './sidebar/document-search.js'
 import { createHighlightSearch } from './sidebar/highlight-search.js'
@@ -59,6 +60,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
 		document.getElementById('dialog-preferences').setAttribute('aria-label', strings.preferences)
 		createProviders({ ...preferencesMenu, strings: strings.providers })
+		createConverterPreferences({ ...preferencesMenu, strings: strings.converters })
 	  
 		createAnnotationPreferences({ ...preferencesMenu, strings: strings.annotations })
 	  

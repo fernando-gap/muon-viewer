@@ -16,6 +16,7 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "test:electron": "electron tests/electron-theme-smoke.cjs",
+    "test:electron:url": "electron tests/electron-url-converter.cjs && electron tests/electron-open-url.cjs && node tests/electron-converters-preferences.cjs",
     "start": "electron-forge start",
     "package": "electron-forge package",
     "make": "electron-forge make"
@@ -36,6 +37,7 @@
   },
   "dependencies": {
     "electron-squirrel-startup": "^1.0.1",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "unidecode": "1.1.0"
   }
 }

@@ -25,10 +25,27 @@ export class SettingsManager {
 			return
 		}
 
-		if (this.settings.theme?.page?.darkMode !== undefined) return
+		const themeMigrated = this.settings.theme?.page?.darkMode === undefined
+		if (themeMigrated) this.migrateTheme()
 
-		this.migrateTheme()
-		this.saveSettings()
+		const convertersFilled = this.fillConverterDefaults()
+
+		if (themeMigrated || convertersFilled) this.saveSettings()
+	}
+
+	fillConverterDefaults() {
+		const defaults = this.defaultSettings().converters
+		const saved = this.settings.converters ?? {}
+		const filled = { ...saved }
+
+		for (const [id, options] of Object.entries(defaults)) {
+			filled[id] = { ...options, ...saved[id] }
+		}
+
+		const changed = JSON.stringify(filled) !== JSON.stringify(saved)
+		this.settings.converters = filled
+
+		return changed
 	}
 
 	migrateTheme() {
@@ -88,6 +105,15 @@ export class SettingsManager {
 			language: 'en',
 			providers: {
 				name: "local"
+			},
+			converters: {
+				url: {
+					pageSize: 'A4',
+					orientation: 'portrait',
+					margins: 'default',
+					pageStyle: 'print',
+					printBackground: true
+				}
 			},
 			theme: {
 				page: {

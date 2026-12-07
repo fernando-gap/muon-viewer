@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld('electron', {
 	getSettings: (cb) => ipcRenderer.invoke("home-get-settings").then(cb),
 	getDocument: (cb) => ipcRenderer.invoke("home-get-document").then(cb),
 	saveDocument: (filepath, cb) => ipcRenderer.invoke("home-save-document", filepath).then(cb),
+	convertUrl: (url) => ipcRenderer.invoke("home-convert-url", url),
+	cancelConversion: () => ipcRenderer.send("home-cancel-conversion"),
 	onMetadata: (cb) => ipcRenderer.on("main-metadata", (_, event, metadata) => cb(event, metadata)),
 	IamReady: () => ipcRenderer.send("home-is-ready"), // TODO: check what this weird function does
 	getAllMetadata: (cb) => ipcRenderer.invoke("home-get-all-metadata").then(cb),

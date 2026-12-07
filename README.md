@@ -28,6 +28,7 @@ Muon saves highlights and comments in a local SQLite database, separate from the
 - **Tabs.** Open several PDFs and drag their tabs to reorder them.
 - **Recent PDFs and search.** Reopen a document from its preview in **Recently Opened**, or find it by title in **PDF search**.
 - **Custom colors.** Set the page background, text color, and highlight palette in **Preferences → Theme**.
+- **Webpages as PDFs.** In **Recently Opened**, choose **Open URL ...** and enter an address. Muon saves the page as a PDF in its data folder and opens it. Set page size, orientation, margins and layout in **Preferences → Converters**. Deleting a converted document also deletes its saved PDF.
 
 | Shortcut | Action |
 | --- | --- |
@@ -46,20 +47,23 @@ removed or added.
 - [x] add button to enable dark mode (instead defaulting to dark theme)
 - [x] add context menu to copy text inside pdf.js
 - [x] delete all annotations (in preferences)
+- [x] Add tags to PDF.js
+- [x] add internationalization (portuguese/english)
+- [x] add url convertion to pdf
+- [ ] add context menu to paste contents into the URL
+- [ ] bug: removing highlight does not update highlight interface
+- [ ] bug: removing highlight must redraw show more and show less function
 
 ### Mid-term
 
 - [ ] add driver provider synchronization
 - [ ] add dynamo db as annotation storage
-- [ ] Control interface zoom throughout multiple monitors
-- [ ] Add tags to PDF.js
-- [ ] add internationalization (portuguese/english)
 
 ### Long-term
 
-- [ ] add stylus drawing stylus annotation (did not work with a wacom stylus)
 - [ ] Yomitan integration (with dictionaries of multiple languages)
 - [ ] Support other rendering backends (for epub, dejavu, ... etc)
+- [ ] add stylus drawing stylus annotation (did not work with a wacom stylus)
 - [ ] load annotations dynamically while scrolling 
 - [ ] make annotation's search depend on what is in the database instead of what is loaded 
 

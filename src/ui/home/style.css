@@ -136,6 +136,63 @@ position: fixed;
 	cursor: default;
 }
 
+.converters-preferences {
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+.converters-heading {
+	margin: 24px 0 4px 0;
+	font-size: 1em;
+}
+
+.converters-description {
+	margin: 0 0 16px 0;
+	opacity: 0.75;
+	font-size: 0.9em;
+}
+
+.converters-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 16px;
+}
+
+.converters-field {
+	min-width: 0;
+}
+
+.converters-select {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 5px;
+	border-radius: 6px;
+	background: var(--bg-color);
+	color: var(--txt-color);
+	font-size: 1em;
+	outline: none;
+}
+
+.converters-select:focus-visible {
+	outline-offset: 4px;
+	outline: 2px solid var(--txt-color);
+}
+
+.converters-check {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+.converters-check input {
+	width: 16px;
+	height: 16px;
+	accent-color: var(--txt-color);
+	color-scheme: dark;
+	cursor: pointer;
+}
+
 #providers-local-button {
 	padding: 5px 15px 5px 15px;
 	border-radius: 6px;
@@ -419,7 +476,8 @@ position: fixed;
 	text-decoration: underline;
 }
 
-#open-document {
+#open-document,
+#open-url {
 	display: inline-flex;
 	gap: 2px;
 	align-items: flex-end;
@@ -427,6 +485,86 @@ position: fixed;
 	appearance: none;
 	background: transparent;
 	margin-bottom: 2px;
+}
+
+#dialog-open-url {
+	width: min(460px, 90vw);
+	max-width: none;
+	padding: 28px;
+	box-sizing: border-box;
+	border: 1px var(--fg-color) solid;
+	border-radius: 6px;
+	background-color: var(--bg-color);
+	color: var(--txt-color);
+	outline: none;
+}
+
+.open-url-form {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+.open-url-form h2 {
+	margin: 0;
+	font-size: 1.5em;
+}
+
+.open-url-form label {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.open-url-form input {
+	padding: 8px 10px;
+	border-radius: 6px;
+	border: 1px solid #909095;
+	background: var(--bg-color);
+	color: var(--txt-color);
+	font-size: 1em;
+	outline: none;
+}
+
+.open-url-form input:focus-visible {
+	outline: 2px solid var(--txt-color);
+	outline-offset: 2px;
+}
+
+.open-url-form input:disabled {
+	opacity: 0.6;
+}
+
+#open-url-error {
+	min-height: 1.4em;
+	margin: 0;
+	color: #e9a0a0;
+	font-size: 0.9em;
+}
+
+.open-url-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+.open-url-actions button {
+	cursor: pointer;
+	padding: 8px 14px;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--txt-color);
+	border: 1px solid #77777f;
+	font: 14px/20px "Segoe UI", system-ui, sans-serif;
+}
+
+.open-url-actions button:hover:not(:disabled) {
+	background: var(--bg-sidebar);
+}
+
+.open-url-actions button:disabled {
+	cursor: default;
+	opacity: 0.45;
 }
 
 .content-recent-opened {

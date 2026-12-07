@@ -11,6 +11,8 @@ import { ProviderManager } from './managers/providers.js'
 import { MetadataManager } from './managers/metadata.js'
 import { TagManager } from './managers/tags.js'
 import { TabManager } from './managers/tabs.js'
+import { converters, isHttpUrl } from './converters.js'
+import { importConverted, isConverted, removeConverted } from './managers/converted.js'
 
 app.setName("Muon")
 nativeTheme.themeSource = "dark"
@@ -23,12 +25,15 @@ var metadataManager = null;
 var tagManager = null;
 var providerManager = null;
 var annotationStorage = null;
+var convertedDir = null;
+var conversion = null;
 
 app.whenReady().then(async () => {
 
 	const settingsDir = path.join(app.getPath('userData'), 'muon')
 	const settingsPath = path.join(settingsDir, 'settings.json')
 	const databasePath = path.join(settingsDir, 'muon.db')
+	convertedDir = path.join(settingsDir, 'converted')
 
 	const viewerFile = path.join(import.meta.dirname, './pdfjs/web/viewer.html');
 	const viewerPreload = path.join(import.meta.dirname, './preload/pdfjs.js');
@@ -162,12 +167,14 @@ ipcMain.handle("pdfjs-get-page-annotations", (event, pageIndex) => {
 
 ipcMain.handle('home-delete-document', async (event, hash) => {
 	const strings = localizationManager.getTranslations('dialogs').strings
+	const metadata = metadataManager.getMetadata(hash)
+	const converted = metadata !== undefined && isConverted(metadata.url, convertedDir)
 
 	const { response } = await dialog.showMessageBox(tabManager._window, {
 		type: 'question',
 		title: strings.deleteDocumentTitle,
 		message: strings.deleteDocumentMessage,
-		detail: strings.deleteDocumentDetail,
+		detail: converted ? strings.deleteConvertedDetail : strings.deleteDocumentDetail,
 		buttons: [strings.cancel, strings.delete],
 		defaultId: 0,
 		cancelId: 0
@@ -175,6 +182,7 @@ ipcMain.handle('home-delete-document', async (event, hash) => {
 
 	if (response === 1) {
 		metadataManager.delete(hash)
+		if (converted) await deleteConvertedFile(metadata.url)
 	}
 
 	return !!response
@@ -376,6 +384,67 @@ ipcMain.handle('home-save-document', async (event, filepath) => {
 	return metadata
 })
 
+
+ipcMain.handle('home-convert-url', async (event, url) => {
+	if (typeof url !== 'string' || !isHttpUrl(url)) return { error: 'invalid-url' }
+	if (conversion !== null) return { error: 'busy' }
+
+	conversion = new AbortController()
+
+	try {
+		return await convertAndImport(url, conversion.signal)
+	} finally {
+		conversion = null
+	}
+})
+
+ipcMain.on('home-cancel-conversion', () => conversion?.abort())
+
+app.on('before-quit', () => conversion?.abort())
+
+async function convertAndImport(url, signal) {
+	const converted = await runConversion(url, signal)
+	if (converted.error) return converted
+	if (signal.aborted) return { error: 'cancelled' }
+
+	try {
+		const title = addressWithoutLogin(url)
+		return { metadata: await importConverted({ bytes: converted.bytes, title, convertedDir, metadataManager }) }
+	} catch (error) {
+		console.error(new Error(`Could not store a page from ${new URL(url).origin}`, { cause: error }))
+		return { error: 'failed' }
+	}
+}
+
+async function runConversion(url, signal) {
+	try {
+		const options = settingsManager.settings.converters.url
+		return { bytes: await converters.url.convert(url, options, signal) }
+	} catch (error) {
+		if (signal.aborted) return { error: 'cancelled' }
+
+		// Load errors quote the whole address, so only the error code is kept.
+		const cause = new Error(error.code ?? error.message)
+		console.error(new Error(`Could not convert a page from ${new URL(url).origin}`, { cause }))
+		return { error: 'failed' }
+	}
+}
+
+function addressWithoutLogin(url) {
+	const address = new URL(url)
+	address.username = ''
+	address.password = ''
+
+	return address.href
+}
+
+async function deleteConvertedFile(file) {
+	try {
+		await removeConverted(file, convertedDir)
+	} catch (error) {
+		console.error(new Error(`Could not delete ${file}`, { cause: error }))
+	}
+}
 
 function tagReply(result) {
 	if (result.error) return result

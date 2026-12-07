@@ -1,4 +1,5 @@
 import { createTemplate, addMenu } from '../utils.js'
+import { openUrlHtml, wireOpenUrl } from './open-url.js'
 
 let currentSelectedRow = null;
 
@@ -47,7 +48,13 @@ const createContent = (options) => {
 				<span>📁</span>
 				<span class="open-document">${strings.openDocument}</span>
 			</button>
+			<button id="open-url">
+				<span>🔗</span>
+				<span class="open-document">${strings.openUrl}</span>
+			</button>
 		</div>
+
+		${openUrlHtml(strings)}
 
 		<div class="content-recent-opened" id="content-recent-opened"></div>
 
@@ -64,6 +71,8 @@ const createContent = (options) => {
 		currentSelectedRow.remove()
 		window.electron.resetOpenedAt(currentSelectedRow.dataset.documentId)
 	})
+
+	wireOpenUrl(t, strings)
 
 	t.getElementById("open-document").addEventListener("click", () => {
 		window.electron.getDocument((filepath) => {

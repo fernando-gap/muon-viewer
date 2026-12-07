@@ -1,6 +1,11 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('electron', {
+	getTagState: () => ipcRenderer.invoke('home-get-tag-state'),
+	createTag: (name, color) => ipcRenderer.invoke('home-create-tag', name, color),
+	updateTag: (id, name, color) => ipcRenderer.invoke('home-update-tag', id, name, color),
+	deleteTag: (id) => ipcRenderer.invoke('home-delete-tag', id),
+	setTagAssignment: (hash, id, assigned) => ipcRenderer.invoke('home-set-tag-assignment', hash, id, assigned),
 	getTranslations: (screen) => ipcRenderer.invoke('muon-get-translations', screen),
 	saveLanguage: (language) => ipcRenderer.invoke('home-save-language', language),
 	createAndSelectTab: (metadata, hash) => ipcRenderer.send('home-create-tab', metadata, hash),

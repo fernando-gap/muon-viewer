@@ -9,6 +9,7 @@ import { SettingsManager } from './managers/settings.js'
 import { LocalizationManager } from './localization/index.js'
 import { ProviderManager } from './managers/providers.js'
 import { MetadataManager } from './managers/metadata.js'
+import { TagManager } from './managers/tags.js'
 import { TabManager } from './managers/tabs.js'
 
 app.setName("Muon")
@@ -19,6 +20,7 @@ var tabManager = null;
 var settingsManager = null;
 var localizationManager = null;
 var metadataManager = null;
+var tagManager = null;
 var providerManager = null;
 var annotationStorage = null;
 
@@ -112,6 +114,7 @@ app.whenReady().then(async () => {
 			console.log("instantiate managers")
 
 			metadataManager = new MetadataManager(db);
+			tagManager = new TagManager(db);
 			tabManager = new TabManager(win, tabs, viewerFile, viewerPreload);
 
 			console.log("change provider")
@@ -373,6 +376,17 @@ ipcMain.handle('home-save-document', async (event, filepath) => {
 	return metadata
 })
 
+
+function tagReply(result) {
+	if (result.error) return result
+	return { state: tagManager.getState() }
+}
+
+ipcMain.handle('home-get-tag-state', () => tagManager.getState())
+ipcMain.handle('home-create-tag', (_, name, color) => tagReply(tagManager.createTag(name, color)))
+ipcMain.handle('home-update-tag', (_, id, name, color) => tagReply(tagManager.updateTag(id, name, color)))
+ipcMain.handle('home-delete-tag', (_, id) => tagReply(tagManager.deleteTag(id)))
+ipcMain.handle('home-set-tag-assignment', (_, hash, id, assigned) => tagReply(tagManager.setAssignment(hash, id, assigned)))
 
 ipcMain.handle('home-get-all-metadata', () => { 
 	return metadataManager.getAllMetadata()

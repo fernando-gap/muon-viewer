@@ -841,3 +841,230 @@ position: fixed;
 	border-top: 1px solid var(--fg-color); 
 	margin-top: 4px;
 }
+
+.tags-preferences {
+	gap: 24px;
+	padding: 32px;
+	min-width: 0;
+	display: flex;
+	overflow-y: auto;
+	align-items: flex-start;
+	flex-direction: column;
+	box-sizing: border-box;
+}
+
+.tags-preferences h1 {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 600;
+	line-height: 32px;
+	letter-spacing: -0.025em;
+}
+
+.tag-list {
+	width: 100%;
+}
+
+.tag-row {
+	gap: 12px;
+	display: flex;
+	padding: 14px 0;
+	align-items: center;
+}
+
+.tag-name {
+	flex: 1;
+	border: 0;
+	min-width: 0;
+	padding: 6px 8px;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--txt-color);
+	font: inherit;
+}
+
+.tag-name:hover, .tag-name:focus {
+	background: var(--bg-sidebar);
+}
+
+.tag-color {
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	flex: none;
+	cursor: pointer;
+	border-radius: 50%;
+	border: 1px solid #77777f;
+}
+
+.tag-color[aria-pressed="true"]::after {
+	content: '✓';
+	color: #202023;
+}
+
+.tag-palette {
+	gap: 10px;
+}
+
+.tag-palette:not([popover]), .tag-palette:popover-open {
+	display: flex;
+}
+
+.tag-palette[popover] {
+	inset: auto;
+	position: fixed;
+	margin: 0;
+	padding: 12px;
+	border-radius: 6px;
+	background: var(--bg-color);
+	border: 1px solid var(--fg-color);
+	box-shadow: 0 4px 12px #0004;
+}
+
+.tag-editor {
+	gap: 12px;
+	width: 100%;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+.tag-editor[hidden] { display: none; }
+.tag-editor .tag-palette { flex-basis: 100%; }
+
+.tags-preferences .theme-button {
+	padding: 8px 14px;
+	cursor: pointer;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--txt-color);
+	border: 1px solid #77777f;
+	font: 14px/20px "Segoe UI", system-ui, sans-serif;
+}
+
+.tags-preferences .theme-button:hover { background: var(--bg-sidebar); }
+.tags-preferences button:disabled { opacity: .45; }
+.tags-preferences button[hidden] { display: none; }
+
+.tag-delete {
+	border: 0;
+	padding: 6px;
+	cursor: pointer;
+	color: #E9A0A0;
+	background: transparent;
+}
+
+.tag-delete svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+.tag-error {
+	margin: 0;
+	color: #E9A0A0;
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+
+.tag-error:empty { display: none; }
+
+.document-tag-chips {
+	gap: 5px;
+	display: flex;
+	min-width: 0;
+	flex-wrap: wrap;
+}
+
+.tag-chip {
+	min-width: 0;
+	max-width: 100%;
+	padding: 2px 8px;
+	color: #202023;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	border-radius: 999px;
+	box-sizing: border-box;
+	font-size: 12px;
+	line-height: 20px;
+}
+
+.tag-chevron {
+	width: 14px;
+	height: 14px;
+	flex: none;
+	fill: none;
+	margin-left: auto;
+	stroke: currentColor;
+	stroke-width: 1.6;
+}
+
+#document-add-tag { align-items: center; gap: 8px; }
+#document-add-tag > span:nth-child(2) { min-width: 0; }
+
+.tag-submenu {
+	inset: auto;
+	margin: 0;
+	padding: 10px;
+	position: fixed;
+	width: 270px;
+	max-width: calc(100vw - 16px);
+	max-height: calc(100vh - 16px);
+	box-sizing: border-box;
+	border-radius: 6px;
+	color: var(--txt-color);
+	background: var(--bg-color);
+	border: 1px solid var(--fg-color);
+	box-shadow: 0 4px 12px #0004;
+}
+
+.tag-submenu:popover-open {
+	gap: 8px;
+	display: flex;
+	flex-direction: column;
+}
+
+#tag-submenu-search {
+	width: 100%;
+	min-width: 0;
+	padding: 6px 8px;
+	border-radius: 6px;
+	box-sizing: border-box;
+	color: var(--txt-color);
+	background: var(--bg-color);
+	border: 2px solid var(--fg-color);
+}
+
+.tag-entries {
+	min-height: 0;
+	overflow-y: auto;
+	max-height: min(300px, calc(100vh - 160px));
+}
+
+.tag-option {
+	gap: 10px;
+	border: 0;
+	width: 100%;
+	display: flex;
+	padding: 6px 4px;
+	cursor: pointer;
+	text-align: left;
+	align-items: center;
+	border-radius: 6px;
+	color: var(--txt-color);
+	background: transparent;
+}
+
+.tag-option:hover:not(:disabled) { background: var(--bg-sidebar); }
+.tag-option:disabled { opacity: .45; cursor: default; }
+.tag-tick { width: 14px; flex: none; }
+.tag-empty, .tag-limit { margin: 0; font-size: 12px; color: var(--border-color); }
+
+.tags-preferences button:focus-visible,
+.tag-name:focus-visible,
+.tag-option:focus-visible,
+#tag-submenu-search:focus-visible {
+	outline-offset: 2px;
+	outline: 2px solid var(--txt-color);
+}
+
+@media (max-width: 900px) {
+	.tags-preferences { padding: 24px; }
+}

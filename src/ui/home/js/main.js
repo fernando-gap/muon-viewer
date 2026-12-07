@@ -1,3 +1,5 @@
+import { createTagPreferences } from './preferences/tags.js'
+import { createTagActions } from './tags.js'
 import { createThemePreferences } from './preferences/theme.js'
 import { createAnnotationPreferences } from './preferences/annotation.js'
 import { createLanguagePreferences } from './preferences/language.js'
@@ -10,7 +12,12 @@ window.addEventListener("DOMContentLoaded", async () => {
 	const { language, strings, languages } = await window.electron.getTranslations('home')
 	document.documentElement.lang = language
 
-	window.electron.getSettings((settings) => {
+	window.electron.getSettings(async (settings) => {
+		const initialTags = await window.electron.getTagState()
+		const tags = createTagActions(initialTags, window.electron, () => {
+			tagPreferences.refresh()
+			documentSearch.refreshTags()
+		})
 
 		const preferencesMenu = {
 			parentSidebarId: "sidebar-preferences", 
@@ -31,7 +38,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 		}
 
 		createRecentlyOpen({ ...sidebarIcon, strings: strings.recent })
-		createDocumentSearch({ ...sidebarIcon, strings: strings.documents, dates: strings.dates })
+		const documentSearch = createDocumentSearch({ ...sidebarIcon, strings: strings.documents, dates: strings.dates, tags, tagStrings: strings.tags })
 		createHighlightSearch({ ...sidebarIcon, strings: strings.highlights, dates: strings.dates })
 
 		addMenu({
@@ -56,6 +63,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 		createAnnotationPreferences({ ...preferencesMenu, strings: strings.annotations })
 	  
 		createThemePreferences({ ...preferencesMenu, strings: strings.theme })
+		const tagPreferences = createTagPreferences({ ...preferencesMenu, strings: strings.tags, tags })
 		createLanguagePreferences({ ...preferencesMenu, strings: strings.language, language, languages })
 	})
 }) 

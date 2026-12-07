@@ -1,6 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('electron', {
+	getTranslations: (screen) => ipcRenderer.invoke('muon-get-translations', screen),
+	saveLanguage: (language) => ipcRenderer.invoke('home-save-language', language),
 	createAndSelectTab: (metadata, hash) => ipcRenderer.send('home-create-tab', metadata, hash),
 	saveSettings: (key, settings) => ipcRenderer.send("home-save-settings", key, settings),
 	resetThemeColors: () => ipcRenderer.invoke("home-reset-theme-colors"),

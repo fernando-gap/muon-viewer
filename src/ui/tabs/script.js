@@ -72,9 +72,11 @@ function focusTab(key) {
 }
 
 
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+	const { language, strings } = await window.electron.getTranslations('tabs')
+	document.documentElement.lang = language
 
-	createTab("home", "Home");
+	createTab("home", strings.home);
 	selectTab("home")
 
 	const header = document.getElementById("header");

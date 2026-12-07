@@ -1,10 +1,12 @@
 import { app, BaseWindow, WebContentsView, screen, ipcMain, dialog, nativeTheme } from 'electron'
 
+import fs from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
 import { AnnotationStorage } from './managers/annotation.js'
 import { SettingsManager } from './managers/settings.js'
+import { LocalizationManager } from './localization/index.js'
 import { ProviderManager } from './managers/providers.js'
 import { MetadataManager } from './managers/metadata.js'
 import { TabManager } from './managers/tabs.js'
@@ -15,6 +17,7 @@ nativeTheme.themeSource = "dark"
 
 var tabManager = null;
 var settingsManager = null;
+var localizationManager = null;
 var metadataManager = null;
 var providerManager = null;
 var annotationStorage = null;
@@ -29,6 +32,8 @@ app.whenReady().then(async () => {
 	const viewerPreload = path.join(import.meta.dirname, './preload/pdfjs.js');
 
 	settingsManager = new SettingsManager(settingsPath, settingsDir);
+	const catalog = JSON.parse(fs.readFileSync(new URL('./localization/translations.json', import.meta.url), 'utf8'))
+	localizationManager = new LocalizationManager(settingsManager, catalog)
 
 	providerManager = new ProviderManager({
 		providerPath: path.join(import.meta.dirname, "providers", "entry.js"),
@@ -153,13 +158,14 @@ ipcMain.handle("pdfjs-get-page-annotations", (event, pageIndex) => {
 })
 
 ipcMain.handle('home-delete-document', async (event, hash) => {
+	const strings = localizationManager.getTranslations('dialogs').strings
 
 	const { response } = await dialog.showMessageBox(tabManager._window, {
 		type: 'question',
-		title: 'Delete Muon Document',
-		message: 'Are you sure you want to delete this document?',
-		detail: 'Muon entry only will be removed.',
-		buttons: ['Cancel', 'Delete'],
+		title: strings.deleteDocumentTitle,
+		message: strings.deleteDocumentMessage,
+		detail: strings.deleteDocumentDetail,
+		buttons: [strings.cancel, strings.delete],
 		defaultId: 0,
 		cancelId: 0
 	});
@@ -203,12 +209,13 @@ ipcMain.handle('home-delete-all-annotations', async () => {
 	if (deletingAllAnnotations) return { status: 'pending' }
 	deletingAllAnnotations = true
 	try {
+		const strings = localizationManager.getTranslations('dialogs').strings
 		const { response } = await dialog.showMessageBox(tabManager._window, {
 			type: 'warning',
-			title: 'Delete all annotations',
-			message: "Delete Muon's stored annotations across all documents?",
-			detail: 'This cannot be undone. PDF files and embedded PDF annotations are not modified.',
-			buttons: ['Cancel', 'Delete all annotations'],
+			title: strings.deleteAllAnnotationsTitle,
+			message: strings.deleteAllAnnotationsMessage,
+			detail: strings.deleteAllAnnotationsDetail,
+			buttons: [strings.cancel, strings.deleteAllAnnotationsButton],
 			defaultId: 0,
 			cancelId: 0
 		})
@@ -226,12 +233,13 @@ ipcMain.handle('home-delete-all-annotations', async () => {
 })
 
 ipcMain.handle('home-delete-annotation', async (event, id) => {
+	const strings = localizationManager.getTranslations('dialogs').strings
 
 	const { response } = await dialog.showMessageBox(tabManager._window, {
 		type: 'question',
-		title: 'Delete Muon Annotation',
-		message: 'Are you sure you want to delete this annotation?',
-		buttons: ['Cancel', 'Delete'],
+		title: strings.deleteAnnotationTitle,
+		message: strings.deleteAnnotationMessage,
+		buttons: [strings.cancel, strings.delete],
 		defaultId: 0,
 		cancelId: 0
 	});
@@ -342,6 +350,9 @@ ipcMain.handle('home-reset-theme-colors', () => settingsManager.resetThemeColors
 
 ipcMain.handle('home-get-settings', () => settingsManager.getSettings())
 
+ipcMain.handle('muon-get-translations', (_, screen) => localizationManager.getTranslations(screen))
+ipcMain.handle('home-save-language', (_, language) => localizationManager.saveLanguage(language))
+
 
 ipcMain.handle('home-save-document', async (event, filepath) => {
 
@@ -374,10 +385,11 @@ ipcMain.handle('home-get-all-annotations', () => {
 
 
 ipcMain.handle('home-get-document', async () => {
+	const strings = localizationManager.getTranslations('dialogs').strings
 	const files = await dialog.showOpenDialog({
 		properties: ['openFile'],
 		filters: [
-			{ name: 'All files', extensions: ['pdf'] }
+			{ name: strings.allFiles, extensions: ['pdf'] }
 		]
 	})
 

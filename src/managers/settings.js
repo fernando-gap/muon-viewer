@@ -63,6 +63,14 @@ export class SettingsManager {
 		fs.writeFileSync(this._path, JSON.stringify(this.settings))
 	}
 
+	saveLanguage(language) {
+		// Persist only this preference, not runtime-only provider endpoints.
+		const saved = JSON.parse(fs.readFileSync(this._path, 'utf8'))
+		saved.language = language
+		fs.writeFileSync(this._path, JSON.stringify(saved))
+		this.settings.language = language
+	}
+
 	resetThemeColors() {
 		const defaults = this.defaultSettings().theme
 		const theme = this.settings.theme
@@ -77,6 +85,7 @@ export class SettingsManager {
 
 	defaultSettings() {
 		return {
+			language: 'en',
 			providers: {
 				name: "local"
 			},

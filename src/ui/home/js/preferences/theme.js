@@ -1,31 +1,32 @@
 import { createTemplate, addMenu } from '../utils.js'
 
 export function createThemePreferences(options) {
-	addMenu({ name: '🎨 Theme', ...options }, renderTheme)
+	addMenu({ name: options.strings.menu, ...options }, renderTheme)
 }
 
 function renderTheme(options) {
 	const theme = options.settings.theme
+	const strings = options.strings
 	const content = createTemplate(`
-		<h1>Theme</h1>
+		<h1>${strings.title}</h1>
 		<section class="theme-section" aria-labelledby="theme-highlight-heading">
-			<h2 id="theme-highlight-heading">Highlight colors</h2>
+			<h2 id="theme-highlight-heading">${strings.highlights}</h2>
 			<div class="theme-highlights" id="theme-highlight-colors"></div>
 		</section>
-		<section aria-label="Page colors">
+		<section aria-label="${strings.pageColors}">
 			<div class="theme-page-colors" id="theme-page-colors"></div>
 		</section>
 		<footer class="theme-actions">
 			<button type="button" id="theme-dark-mode" class="theme-switch" role="switch">
-				<span class="theme-switch-track" aria-hidden="true"></span><span>Dark mode</span>
+				<span class="theme-switch-track" aria-hidden="true"></span><span>${strings.darkMode}</span>
 			</button>
-			<button type="button" id="theme-reset-colors" class="theme-button theme-reset">Reset colors</button>
+			<button type="button" id="theme-reset-colors" class="theme-button theme-reset">${strings.reset}</button>
 			<span id="theme-status" class="theme-status" role="status"></span>
 		</footer>
 	`)
 
-	content.getElementById('theme-highlight-colors').append(createHighlightColors(theme))
-	content.getElementById('theme-page-colors').append(createPageColors(theme))
+	content.getElementById('theme-highlight-colors').append(createHighlightColors(theme, strings))
+	content.getElementById('theme-page-colors').append(createPageColors(theme, strings))
 
 	const mode = content.getElementById('theme-dark-mode')
 	mode.setAttribute('aria-checked', String(theme.page.darkMode))
@@ -42,36 +43,36 @@ function renderTheme(options) {
 	options.contentEl.replaceChildren(content)
 }
 
-function createHighlightColors(theme) {
+function createHighlightColors(theme, strings) {
 	const content = document.createDocumentFragment()
 	const colors = ['yellow', 'green', 'blue', 'pink', 'red']
 
 	for (const [index, key] of colors.entries()) {
 		const id = `theme-color-${index + 1}`
-		const label = key[0].toUpperCase() + key.slice(1)
+		const label = strings.colors[key]
 
 		content.append(createColorInput(id, label, theme.highlight[key], value => {
 			theme.highlight[key] = value
 			theme.highlight[`${key}_HCM`] = value
 			window.electron.saveSettings('theme', theme)
-		}))
+		}, strings))
 	}
 
 	return content
 }
 
-function createPageColors(theme) {
+function createPageColors(theme, strings) {
 	const content = document.createDocumentFragment()
 	const colors = [
-		['theme-bg', 'Background', 'darkBackground'],
-		['theme-fg', 'Text', 'darkForeground']
+		['theme-bg', strings.background, 'darkBackground'],
+		['theme-fg', strings.text, 'darkForeground']
 	]
 
 	for (const [id, label, key] of colors) {
 		const field = createColorInput(id, label, theme.page[key], value => {
 			theme.page[key] = value
 			window.electron.saveSettings('theme', theme)
-		})
+		}, strings)
 		const caption = createTemplate(`<label for="${id}-hex">${label}</label>`)
 
 		field.querySelector('.theme-color-copy').prepend(caption)
@@ -81,12 +82,12 @@ function createPageColors(theme) {
 	return content
 }
 
-function createColorInput(id, label, value, onChange) {
+function createColorInput(id, label, value, onChange, strings) {
 	const content = createTemplate(`
 		<div class="theme-color" id="${id}">
-			<input type="color" id="${id}-picker" class="theme-picker" aria-label="${label} color">
+			<input type="color" id="${id}-picker" class="theme-picker" aria-label="${strings.colorLabel.replace('{label}', label)}">
 			<div class="theme-color-copy">
-				<input type="text" id="${id}-hex" class="theme-hex" aria-label="${label} hex color"
+				<input type="text" id="${id}-hex" class="theme-hex" aria-label="${strings.hexLabel.replace('{label}', label)}"
 					pattern="#[0-9a-fA-F]{6}" maxlength="7" spellcheck="false" autocomplete="off" required>
 			</div>
 		</div>
@@ -135,7 +136,7 @@ async function resetColors(options) {
 		theme = await window.electron.resetThemeColors()
 	} catch (error) {
 		console.error('Could not reset theme colors.', error)
-		status.textContent = 'Could not reset colors. Please try again.'
+		status.textContent = options.strings.error
 		return
 	} finally {
 		content.inert = false

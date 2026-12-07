@@ -39,12 +39,13 @@ const createPreview = (metadata) => {
 }
 
 const createContent = (options) => {
+	const strings = options.strings
 	const t = createTemplate(`
 		<div style="display: flex; align-items: flex-end; gap: 12px">
-			<h2 style="margin: 0; padding: 0; font-weight: normal;">Recently Opened</h2>
+			<h2 style="margin: 0; padding: 0; font-weight: normal;">${strings.title}</h2>
 			<button id="open-document">
 				<span>📁</span>
-				<span class="open-document">Open a document ...</span>
+				<span class="open-document">${strings.openDocument}</span>
 			</button>
 		</div>
 
@@ -53,7 +54,7 @@ const createContent = (options) => {
 		<div id="recent-context-menu" class="table-context-menu" popover="auto">
 			<button class="table-context-menu-button" id="recent-delete-button">
 				<div>🗑️</div>
-				<div>Remove</div>
+				<div>${strings.remove}</div>
 			</button>
 		</div>
 	`)
@@ -107,5 +108,5 @@ export function createRecentlyOpen(options) {
 	})
 
 
-	addMenu({ name: "🕘", show: true, ...options }, createContent)	
+	addMenu({ name: "🕘", label: options.strings.title, show: true, ...options }, createContent)
 }

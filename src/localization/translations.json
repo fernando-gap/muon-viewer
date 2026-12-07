@@ -1,0 +1,64 @@
+{
+  "en": {
+    "name": "English",
+    "screens": {
+      "home": {
+        "preferences": "Preferences",
+        "recent": { "title": "Recently Opened", "openDocument": "Open a document ...", "remove": "Remove" },
+        "documents": { "title": "PDF search", "search": "🔍 Search PDFs...", "count": "documents", "document": "Document", "pages": "Pages", "lastOpened": "Last opened", "open": "Open PDF", "editTitle": "Edit title", "delete": "Delete" },
+        "highlights": { "title": "Highlights", "search": "🔍 Search highlights...", "allDocuments": "All documents", "findDocument": "Find document...", "newest": "Newest first", "oldest": "Oldest first", "highlight": "Highlight", "comment": "Comment", "source": "Source", "showInPdf": "Show in PDF", "editComment": "Edit comment", "delete": "Delete", "showMore": "Show more", "showLess": "Show less", "page": "Page {page}" },
+        "dates": { "today": "Today", "yesterday": "Yesterday", "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] },
+        "providers": { "menu": "📄 PDF Providers", "title": "PDF Providers", "provider": "Provider", "folder": "PDF Folder", "browse": "Browse...", "recursive": "Include PDFs in sub-folders", "local": "Local", "drive": "Google Drive", "driveContent": "world" },
+        "annotations": { "menu": "🗄️ Annotations", "title": "Annotation Storage", "description": "Delete Muon's stored annotations across all documents. This cannot be undone. PDF files, including their embedded annotations, are not modified.", "deleteAll": "Delete all annotations", "deleted": "All stored annotations deleted.", "error": "Could not delete annotations. Please try again. If this continues, check the application logs." },
+        "theme": { "menu": "🎨 Theme", "title": "Theme", "highlights": "Highlight colors", "pageColors": "Page colors", "darkMode": "Dark mode", "reset": "Reset colors", "error": "Could not reset colors. Please try again.", "background": "Background", "text": "Text", "colors": { "yellow": "Yellow", "green": "Green", "blue": "Blue", "pink": "Pink", "red": "Red" }, "colorLabel": "{label} color", "hexLabel": "{label} hex color" },
+        "language": { "menu": "🌐 Language", "title": "Language", "label": "Language", "restart": "Restart Muon to apply the language change.", "error": "Could not save the language. Please try again. If this continues, check the application logs." }
+      },
+      "tabs": { "home": "Home" },
+      "dialogs": {
+        "deleteDocumentTitle": "Delete Muon Document",
+        "deleteDocumentMessage": "Are you sure you want to delete this document?",
+        "deleteDocumentDetail": "Muon entry only will be removed.",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "deleteAllAnnotationsTitle": "Delete all annotations",
+        "deleteAllAnnotationsMessage": "Delete Muon's stored annotations across all documents?",
+        "deleteAllAnnotationsDetail": "This cannot be undone. PDF files and embedded PDF annotations are not modified.",
+        "deleteAllAnnotationsButton": "Delete all annotations",
+        "deleteAnnotationTitle": "Delete Muon Annotation",
+        "deleteAnnotationMessage": "Are you sure you want to delete this annotation?",
+        "allFiles": "All files"
+      }
+    }
+  },
+  "pt-BR": {
+    "name": "Português (Brasil)",
+    "screens": {
+      "home": {
+        "preferences": "Preferências",
+        "recent": { "title": "Abertos recentemente", "openDocument": "Abrir um documento ...", "remove": "Remover" },
+        "documents": { "title": "Busca de PDFs", "search": "🔍 Buscar PDFs...", "count": "documentos", "document": "Documento", "pages": "Páginas", "lastOpened": "Última abertura", "open": "Abrir PDF", "editTitle": "Editar título", "delete": "Excluir" },
+        "highlights": { "title": "Anotações", "search": "🔍 Buscar anotações...", "allDocuments": "Todos os documentos", "findDocument": "Buscar documento...", "newest": "Mais recentes primeiro", "oldest": "Mais antigos primeiro", "highlight": "Anotação", "comment": "Comentário", "source": "Origem", "showInPdf": "Mostrar no PDF", "editComment": "Editar comentário", "delete": "Excluir", "showMore": "Mostrar mais", "showLess": "Mostrar menos", "page": "Página {page}" },
+        "dates": { "today": "Hoje", "yesterday": "Ontem", "months": ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"] },
+        "providers": { "menu": "📄 Provedores de PDF", "title": "Provedores de PDF", "provider": "Provedor", "folder": "Pasta de PDFs", "browse": "Procurar...", "recursive": "Incluir PDFs em subpastas", "local": "Local", "drive": "Google Drive", "driveContent": "mundo" },
+        "annotations": { "menu": "🗄️ Anotações", "title": "Armazenamento de anotações", "description": "Exclua as anotações armazenadas pelo Muon em todos os documentos. Esta ação não pode ser desfeita. Os arquivos PDF, incluindo suas anotações incorporadas, não são modificados.", "deleteAll": "Excluir todas as anotações", "deleted": "Todas as anotações armazenadas foram excluídas.", "error": "Não foi possível excluir as anotações. Tente novamente. Se o problema persistir, consulte os registros do aplicativo." },
+        "theme": { "menu": "🎨 Tema", "title": "Tema", "highlights": "Cores das anotações", "pageColors": "Cores da página", "darkMode": "Modo escuro", "reset": "Redefinir cores", "error": "Não foi possível redefinir as cores. Tente novamente.", "background": "Fundo", "text": "Texto", "colors": { "yellow": "Amarelo", "green": "Verde", "blue": "Azul", "pink": "Rosa", "red": "Vermelho" }, "colorLabel": "Cor: {label}", "hexLabel": "Cor hexadecimal: {label}" },
+        "language": { "menu": "🌐 Idioma", "title": "Idioma", "label": "Idioma", "restart": "Reinicie o Muon para aplicar a alteração de idioma.", "error": "Não foi possível salvar o idioma. Tente novamente. Se o problema persistir, consulte os registros do aplicativo." }
+      },
+      "tabs": { "home": "Início" },
+      "dialogs": {
+        "deleteDocumentTitle": "Excluir documento do Muon",
+        "deleteDocumentMessage": "Tem certeza de que deseja excluir este documento?",
+        "deleteDocumentDetail": "Somente o registro no Muon será removido.",
+        "cancel": "Cancelar",
+        "delete": "Excluir",
+        "deleteAllAnnotationsTitle": "Excluir todas as anotações",
+        "deleteAllAnnotationsMessage": "Excluir as anotações armazenadas pelo Muon em todos os documentos?",
+        "deleteAllAnnotationsDetail": "Esta ação não pode ser desfeita. Os arquivos PDF e as anotações incorporadas aos PDFs não são modificados.",
+        "deleteAllAnnotationsButton": "Excluir todas as anotações",
+        "deleteAnnotationTitle": "Excluir anotação do Muon",
+        "deleteAnnotationMessage": "Tem certeza de que deseja excluir esta anotação?",
+        "allFiles": "Todos os arquivos"
+      }
+    }
+  }
+}

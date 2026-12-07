@@ -18,6 +18,10 @@ function addMenu(options, addContentCallback, afterCallback) {
 
 	sidebarEl.textContent = options.name;
 	if (options.sidebarId) sidebarEl.id = options.sidebarId
+	if (options.label) {
+		sidebarEl.title = options.label
+		sidebarEl.setAttribute('aria-label', options.label)
+	}
 
 	sidebarEl.classList.add(options.sidebarClass)
 	if (options.show) sidebarEl.classList.add(options.sidebarSelectedClass)
@@ -124,23 +128,23 @@ function selectSidebar(options) {
 	return previousSidebarEl;
 }
 
-function formatDate(date) {
+function formatDate(date, strings) {
 	if (!date) return;
 
 	const docDate = new Date(date);
 	const current = new Date();
 
 	if (current.toLocaleDateString() === docDate.toLocaleDateString()) {
-		return "Today"
+		return strings.today
 	} 
 
 	const yesterday = new Date();
 	yesterday.setDate(yesterday.getDate() - 1);
 	if (docDate.toDateString() === yesterday.toDateString())
-		return "Yersteday";
+		return strings.yesterday;
 
 
-	const month = docDate.toLocaleString("en-US", { month: "short" });
+	const month = strings.months[docDate.getMonth()];
 	return `${docDate.getDate()} ${month}. ${docDate.getFullYear()}`;
 
 }

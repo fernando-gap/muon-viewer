@@ -73,7 +73,7 @@ const createDropdownRow = (metadata) => {
 	return t
 }
 
-const createAnnotationRow = (metadata) => {
+const createAnnotationRow = (metadata, strings, dates) => {
 
 
 	const comment = metadata.annotation.popup ? metadata.annotation.popup.contents : "—";
@@ -84,16 +84,16 @@ const createAnnotationRow = (metadata) => {
 				<p class="content-highlight-column highlight-wrap" data-annotation>
 					${metadata.annotation.text}
 				</p>
-				<button class="showmoreless">Show more</button>
+				<button class="showmoreless">${strings.showMore}</button>
 			</td>
 			<td>
 				<p class="content-highlight-column" data-comment>${comment}</p>
-				<button class="showmoreless">Show more</button>
+				<button class="showmoreless">${strings.showMore}</button>
 			</td>
 			<td>
 				<p class="content-highlight-column" data-title>${metadata.title}</p>
 				<div class="content-highlight-date" data-updated-at="${metadata.updated_at}">
-					Page ${metadata.annotation.pageIndex + 1} · ${formatDate(metadata.updated_at)}
+					${strings.page.replace('{page}', metadata.annotation.pageIndex + 1)} · ${formatDate(metadata.updated_at, dates)}
 				</div>
 			</td>
 		</tr>
@@ -105,7 +105,7 @@ const createAnnotationRow = (metadata) => {
 				.previousElementSibling
 				.classList.toggle("content-highlight-column")
 
-			e.target.textContent = collapsed ? "Show more" : "Show less";
+			e.target.textContent = collapsed ? strings.showMore : strings.showLess;
 		})
 	}
 
@@ -138,15 +138,17 @@ const createAnnotationRow = (metadata) => {
 }
 
 const createContent = (options) => {
+	const strings = options.strings
 	const t = createTemplate(`
 		<div id="content-search-container">
 			<div class="content-search-header">
-				<h2>Highlights</h2>
+				<h2>${strings.title}</h2>
 				<input 
 					type="input" 
 					id="content-highlight-input"
 					class="content-search-input" 
-					placeholder="🔍 Search highlights..."
+					placeholder="${strings.search}"
+					aria-label="${strings.title}"
 					spellcheck="off"
 				/>
 				
@@ -156,15 +158,15 @@ const createContent = (options) => {
 							popovertarget="highlight-search-dropdown" 
 							class="highlight-button-dropdown"
 						>
-							<span id="document-selected-label" class="dropdown-text">All Documents</span>
+							<span id="document-selected-label" class="dropdown-text">${strings.allDocuments}</span>
 							<span class="chevron">⌄</span>
 						</button>
 						<div id="highlight-search-dropdown" popover="auto">
 							<div class="dropdown-content dropdown-scroll" id="dropdown-content">
-								<input type="search" placeholder="Find document..." id="find-document" spellcheck="off">
+								<input type="search" placeholder="${strings.findDocument}" aria-label="${strings.findDocument}" id="find-document" spellcheck="off">
 								<button id="all-documents">
 									<span>✔️</span>
-									<span>All documents</span>
+									<span>${strings.allDocuments}</span>
 								</button>
 								<div class="dropdown-scroll" id="highlight-dropdown-id">
 								</div>
@@ -174,8 +176,8 @@ const createContent = (options) => {
 				</div>
 
 				<select class="content-highlight-filter-date" id="dropdown-date-highlight">
-					<option>Newest first</option>
-					<option>Oldest first</option>
+					<option value="Newest first">${strings.newest}</option>
+					<option value="Oldest first">${strings.oldest}</option>
 				</select>
 			</div>
 			</div>
@@ -188,9 +190,9 @@ const createContent = (options) => {
 					</colgroup>
 					<thead>
 						<tr>
-							<th scope="col" id="highlight-header-annotation">Highlight</th>
-							<th scope="col" id="highlight-header-comment">Comment</th>
-							<th scope="col" id="highlight-header-source">Source</th>
+							<th scope="col" id="highlight-header-annotation">${strings.highlight}</th>
+							<th scope="col" id="highlight-header-comment">${strings.comment}</th>
+							<th scope="col" id="highlight-header-source">${strings.source}</th>
 						</tr>
 					</thead>
 					<tbody id="highlight-search-tbody"></tbody>
@@ -200,15 +202,15 @@ const createContent = (options) => {
 		<div id="highlight-context-menu" class="table-context-menu" popover="auto">
 			<button class="table-context-menu-button" id="annotation-open-button">
 				<div>👆</div>
-				<div>Show in PDF</div>
+				<div>${strings.showInPdf}</div>
 			</button>
 			<button class="table-context-menu-button" id="annotation-edit-comment">
 				<div>✏️</div>
-				<div>Edit comment</div></button>
+				<div>${strings.editComment}</div></button>
 			<div class="table-context-menu-line"></div>
 			<button class="table-context-menu-delete" id="annotation-delete">
 				<div>🗑️</div>
-				<div>Delete</div>
+				<div>${strings.delete}</div>
 			</button>
 		</div>
 	`)
@@ -418,7 +420,7 @@ const createContent = (options) => {
 
 		for (const metadata of metadatas) {
 
-			const annotationRow = createAnnotationRow(metadata)
+			const annotationRow = createAnnotationRow(metadata, strings, options.dates)
 			tableParent.append(annotationRow)
 
 			if (documentMap.get(metadata.hash)) continue
@@ -441,7 +443,7 @@ const createContent = (options) => {
 			const dropdownParent = document.getElementById("highlight-dropdown-id")
 			const tableParent = document.getElementById("highlight-search-tbody")
 
-			const annotationRow = createAnnotationRow(metadata)
+			const annotationRow = createAnnotationRow(metadata, strings, options.dates)
 			tableParent.prepend(annotationRow)
 
 			if(dropdownParent.querySelector(`button[data-document-id="${metadata.hash}"]`) !== null) return;
@@ -481,7 +483,7 @@ const updateShowMoreLess = (options) => {
 }
 
 export function createHighlightSearch(options) {
-	addMenu({ name: "🖍️", ...options }, createContent, (options) => {
+	addMenu({ name: "🖍️", label: options.strings.title, ...options }, createContent, (options) => {
 		const showButton = options.contentEl.querySelectorAll(".showmoreless")
 		for (const button of showButton) {
 			const text = button.previousElementSibling

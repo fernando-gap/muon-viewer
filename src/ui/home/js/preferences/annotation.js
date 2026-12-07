@@ -1,15 +1,15 @@
 import { createTemplate, addMenu } from '../utils.js'
 
 export function createAnnotationPreferences(options) {
-	addMenu({ name: '🗄️ Annotations', ...options }, renderAnnotationStorage)
+	addMenu({ name: options.strings.menu, ...options }, renderAnnotationStorage)
 }
 
 function renderAnnotationStorage(options) {
+	const strings = options.strings
 	const content = createTemplate(`
-		<h1>Annotation Storage</h1>
-		<p>Delete Muon's stored annotations across all documents. This cannot be undone.
-			PDF files, including their embedded annotations, are not modified.</p>
-		<button type="button" id="annotation-delete-all">Delete all annotations</button>
+		<h1>${strings.title}</h1>
+		<p>${strings.description}</p>
+		<button type="button" id="annotation-delete-all">${strings.deleteAll}</button>
 		<p id="annotation-storage-status" role="status" aria-live="polite"></p>
 	`)
 	const button = content.getElementById('annotation-delete-all')
@@ -20,10 +20,10 @@ function renderAnnotationStorage(options) {
 		button.disabled = true
 		try {
 			const result = await window.electron.deleteAllAnnotations()
-			if (result.status === 'deleted') status.textContent = 'All stored annotations deleted.'
+			if (result.status === 'deleted') status.textContent = strings.deleted
 		} catch (error) {
 			console.error('Unable to delete stored annotations:', error)
-			status.textContent = 'Could not delete annotations. Please try again. If this continues, check the application logs.'
+			status.textContent = strings.error
 		} finally {
 			button.disabled = false
 		}

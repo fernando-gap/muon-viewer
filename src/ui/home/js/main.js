@@ -1,11 +1,14 @@
 import { createThemePreferences } from './preferences/theme.js'
 import { createAnnotationPreferences } from './preferences/annotation.js'
+import { createLanguagePreferences } from './preferences/language.js'
 import { createRecentlyOpen } from './sidebar/recently-opened.js'
 import { createDocumentSearch } from './sidebar/document-search.js'
 import { createHighlightSearch } from './sidebar/highlight-search.js'
 import { createTemplate, addDropdown, addMenu, selectSidebar } from './utils.js'
 
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
+	const { language, strings, languages } = await window.electron.getTranslations('home')
+	document.documentElement.lang = language
 
 	window.electron.getSettings((settings) => {
 
@@ -27,12 +30,13 @@ window.addEventListener("DOMContentLoaded", () => {
 			settings: settings
 		}
 
-		createRecentlyOpen(sidebarIcon)
-		createDocumentSearch(sidebarIcon)
-		createHighlightSearch(sidebarIcon)
+		createRecentlyOpen({ ...sidebarIcon, strings: strings.recent })
+		createDocumentSearch({ ...sidebarIcon, strings: strings.documents, dates: strings.dates })
+		createHighlightSearch({ ...sidebarIcon, strings: strings.highlights, dates: strings.dates })
 
 		addMenu({
 			name: "⚙️",
+			label: strings.preferences,
 			sidebarId: "sidebar-icon-configuration",
 			listener: (event, options) => {
 				const preferencesDialog = document.getElementById("dialog-preferences")
@@ -46,21 +50,24 @@ window.addEventListener("DOMContentLoaded", () => {
 			})
 		})
 
-		createProviders(preferencesMenu)
+		document.getElementById('dialog-preferences').setAttribute('aria-label', strings.preferences)
+		createProviders({ ...preferencesMenu, strings: strings.providers })
 	  
-		createAnnotationPreferences(preferencesMenu)
+		createAnnotationPreferences({ ...preferencesMenu, strings: strings.annotations })
 	  
-		createThemePreferences(preferencesMenu)
+		createThemePreferences({ ...preferencesMenu, strings: strings.theme })
+		createLanguagePreferences({ ...preferencesMenu, strings: strings.language, language, languages })
 	})
 }) 
 
 
 function createProviders(options) {
+	const strings = options.strings
 
 	const createContent = (options) => {
 		const t = createTemplate(`
-			<h2 style="margin-top: 0">PDF Providers</h2>
-			<label for="providers-select" class="providers-label">Provider</label>
+			<h2 style="margin-top: 0">${strings.title}</h2>
+			<label for="providers-select" class="providers-label">${strings.provider}</label>
 			<select id="providers-select"></select>
 			<div id="providers-content"></div>
 		`)
@@ -72,7 +79,8 @@ function createProviders(options) {
 			contentClass: "providers-content",
 			sidebarSelectedClass: "providers-selected",
 			sidebarTag: "option",
-			settings: options.settings
+			settings: options.settings,
+			strings
 		}
 
 		options.contentEl.append(t)
@@ -83,7 +91,7 @@ function createProviders(options) {
 	}
 
   	addMenu({
-  		name: "📄 PDF Providers", 
+		name: strings.menu,
   		show: true,
   		...options
   	}, createContent)
@@ -91,6 +99,7 @@ function createProviders(options) {
 }
 
 function createLocalProvider(options) {
+	const strings = options.strings
 	const createContent = (options) => {
 
 		const value = options.settings.providers.path;
@@ -102,14 +111,14 @@ function createLocalProvider(options) {
 
 		const t = createTemplate(`
 			<label for="providers-local-input-path" class="providers-label" 
-					style="margin-top: 20px">PDF Folder</label>
+					style="margin-top: 20px">${strings.folder}</label>
 			<div style="display: flex;">
 				<input id="providers-local-input-path" value="${value || ""}" readonly />
-				<button id="providers-local-button">Browse...</button>
+				<button id="providers-local-button">${strings.browse}</button>
 			</div>
 			<div style="margin-top: 10px;">
 				<input type="checkbox" id="providers-local-checkbox" ${checked}>
-				<label for="providers-local-checkbox">Include PDFs in sub-folders</label>
+				<label for="providers-local-checkbox">${strings.recursive}</label>
 			</div>
 		`);
 
@@ -135,7 +144,7 @@ function createLocalProvider(options) {
 	}
 
 	addDropdown({
-		name: "Local",
+		name: strings.local,
 		show: options.settings.providers.name === "local" ? true : false,
 		value: "local",
 		...options
@@ -146,12 +155,12 @@ function createDriveProvider(options) {
 
 	const createContent = (options) => {
 		const select = document.createElement("div")
-		select.textContent = "world"
+		select.textContent = options.strings.driveContent
 		options.contentEl.append(select)
 	}
 
 	addDropdown({
-		name: "Google Drive",
+		name: options.strings.drive,
 		show: options.settings.providers.name === "drive" ? true : false,
 		value: "drive",
 		...options

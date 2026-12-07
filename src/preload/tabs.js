@@ -14,6 +14,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 contextBridge.exposeInMainWorld('electron', {
+	getTranslations: (screen) => ipcRenderer.invoke('muon-get-translations', screen),
 	focusTab: (key) => ipcRenderer.send("tabs-focus-tab", key),
 	removeTab: (key) => ipcRenderer.send("tabs-remove-tab", key),
 	onCreateTab: (cb) => ipcRenderer.on("main-create-tab", (_, value) => cb(value)),

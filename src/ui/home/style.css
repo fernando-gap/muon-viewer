@@ -94,7 +94,8 @@ position: fixed;
 	margin-left: 2px;
 }
 
-#providers-select {
+#providers-select,
+#language-select {
 	min-width: 35%;
 	padding: 5px;
 	border-radius: 6px;
@@ -102,6 +103,24 @@ position: fixed;
 	color: var(--txt-color);
 	font-size: 1em;
 	outline: none;
+}
+
+.language-preferences {
+	min-width: 0;
+	box-sizing: border-box;
+}
+
+#language-select {
+	max-width: 100%;
+}
+
+#language-select:focus-visible {
+	outline-offset: 4px;
+	outline: 2px solid var(--txt-color);
+}
+
+#language-status {
+	overflow-wrap: anywhere;
 }
 
 #providers-local-input-path {

@@ -2,7 +2,7 @@ import { createTemplate, addMenu, formatDate } from '../utils.js'
 
 let currentSelectedRow = null;
 
-const createRow = (metadata) => {
+const createRow = (metadata, dates) => {
 	const t = createTemplate(`
 		<tr data-document-id=${metadata.hash}>
 			<td class="content-search-td">
@@ -10,7 +10,7 @@ const createRow = (metadata) => {
 				<span class="content-search-title">${metadata.title}</span>
 			</td>
 			<td data-pages="${metadata.pages}">${metadata.pages || "—"}</td>
-			<td data-opened-at="${metadata.opened_at}">${formatDate(metadata.opened_at) || "—"}</td>
+			<td data-opened-at="${metadata.opened_at}">${formatDate(metadata.opened_at, dates) || "—"}</td>
 		</tr>
 	`)
 
@@ -43,22 +43,24 @@ const createRow = (metadata) => {
 }
 
 const createContent = (options) => {
+	const strings = options.strings
 	const t = createTemplate(`
 		<div id="content-search-container">
 			<div class="content-search-header">
-				<h2>PDF search</h2>
+				<h2>${strings.title}</h2>
 				<input 
 					type="input" 
 					id="content-search-input" 
 					class="content-search-input"
-					placeholder="🔍 Search PDFs..."
+					placeholder="${strings.search}"
+					aria-label="${strings.title}"
 					spellcheck="off"
 				/>
 				</div>
 			</div>
 			<div class="total-documents">
 				<span id="total-documents">0</span> 
-				documents
+				${strings.count}
 			</div>
 
 			<div class="content-table-scroll">
@@ -71,9 +73,9 @@ const createContent = (options) => {
 
 					<thead>
 						<tr>
-							<th scope="col" id="pdf-header-document">Document</th>
-							<th scope="col" id="pdf-header-pages">Pages</th>
-							<th scope="col" id="pdf-header-last-opened">Last opened</th>
+							<th scope="col" id="pdf-header-document">${strings.document}</th>
+							<th scope="col" id="pdf-header-pages">${strings.pages}</th>
+							<th scope="col" id="pdf-header-last-opened">${strings.lastOpened}</th>
 						</tr>
 					</thead>
 					<tbody id="pdf-search-tbody">
@@ -84,15 +86,15 @@ const createContent = (options) => {
 		<div id="pdf-context-menu" class="table-context-menu" popover="auto">
 			<button class="table-context-menu-button" id="document-open-button">
 				<div>👆</div>
-				<div>Open PDF</div>
+				<div>${strings.open}</div>
 			</button>
 			<button class="table-context-menu-button" id="document-edit-title">
 				<div>✏️</div>
-				<div>Edit title</div></button>
+				<div>${strings.editTitle}</div></button>
 			<div class="table-context-menu-line"></div>
 			<button class="table-context-menu-delete" id="document-delete-pdf">
 				<div>🗑️</div>
-				<div>Delete</div>
+				<div>${strings.delete}</div>
 			</button>
 		</div>
 	`)
@@ -236,7 +238,7 @@ export function createDocumentSearch(options) {
 		totalDocuments.textContent = metadatas.length
 
 		for (const metadata of metadatas) {
-			tbody.append(createRow(metadata))
+			tbody.append(createRow(metadata, options.dates))
 		}
 	})
 
@@ -245,17 +247,17 @@ export function createDocumentSearch(options) {
 			const openedAt = document.querySelector(`#pdf-search-tbody [data-document-id="${metadata.hash}"] > :nth-child(3)`)
 			if (openedAt !== null) {
 				openedAt.dataset.openedAt = metadata.openedAt
-				openedAt.textContent = formatDate(metadata.opened_at)
+				openedAt.textContent = formatDate(metadata.opened_at, options.dates)
 			} else {
 				const tbody = document.getElementById("pdf-search-tbody");
 				const totalDocuments = document.getElementById("total-documents")
 
 				totalDocuments.textContent = Number(totalDocuments.textContent.trim()) + 1
-				tbody.prepend(createRow(metadata))
+				tbody.prepend(createRow(metadata, options.dates))
 			}
 		}
 	})
 
 
-	addMenu({ name: "🔎", ...options }, createContent)
+	addMenu({ name: "🔎", label: options.strings.title, ...options }, createContent)
 }

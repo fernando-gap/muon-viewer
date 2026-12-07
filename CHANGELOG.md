@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/fernando-gap/muon-viewer/compare/v1.0.1...v1.1.0) (2026-12-07)
+
+
+### Features
+
+* add context menu for copying selected text in pdf.js ([8676cce](https://github.com/fernando-gap/muon-viewer/commit/8676ccea53c41b5d54a6e99df50079220260d712))
+* add delete all annotations ([8676cce](https://github.com/fernando-gap/muon-viewer/commit/8676ccea53c41b5d54a6e99df50079220260d712))
+* add internationalization systems ([7ae88e2](https://github.com/fernando-gap/muon-viewer/commit/7ae88e27c253c97ef968f34b1384c19570da770f))
+* add tag system ([aee4987](https://github.com/fernando-gap/muon-viewer/commit/aee4987c35f3c0cdcf556d310484ec606f710655))
+* convert URL to PDF documents ([c68db60](https://github.com/fernando-gap/muon-viewer/commit/c68db60100d1d8341337bbd77883fe846f0e1836))
+* redesign theme colors ui ([5db2d89](https://github.com/fernando-gap/muon-viewer/commit/5db2d89dde56c2a3c1f6facefdbebd7a3dd6ca7e))
+
 ## [1.0.1](https://github.com/fernando-gap/muon-viewer/compare/v1.0.0...v1.0.1) (2026-11-30)
 
 

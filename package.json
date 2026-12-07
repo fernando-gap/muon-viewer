@@ -1,6 +1,6 @@
 {
   "name": "muon",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Muon is an electron-based PDF viewer with a self-hosted annotation layer on top of Firefox's pdf.js.",
   "keywords": [
     "pdf",
